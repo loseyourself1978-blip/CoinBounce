@@ -13,6 +13,15 @@ struct LobbyView: View {
     @State private var hallReady = false
     @State private var doorRects: [CGRect] = []
     @State private var signRect: CGRect = .zero
+    @State private var bunnySpots: [(foot: CGPoint, height: CGFloat, mirrored: Bool)] = []
+    /// 兔女郎怎么站（hj 11-29 要对比）：single = 现在这样左下角一个；doors = 每个门口一个；pair = 最前面左右各一个。-lobbyBunnies doors|pair
+    enum BunnyMode: String { case single, doors, pair }
+    static let bunnyMode: BunnyMode = {
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-lobbyBunnies"), i + 1 < a.count, let m = BunnyMode(rawValue: a[i + 1].lowercased()) { return m }
+        return .single
+    }()
+    private static let doorPoses: [BunnyPose] = [.idle, .clap, .blowKiss, .cheer]
     @State private var placeholderGone = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -24,7 +33,8 @@ struct LobbyView: View {
             let doorH = min(doorW * 2.1, h * 0.3)
             // v12.9：大厅是一个 3D 场景（-fxOff 时退回原来的 2D 画法）
             let use3D = VisualFX.enabled
-            let bunnyH = use3D ? min(h * 0.38, 340) : min(h * 0.42, 380)
+            let pair = use3D && Self.bunnyMode == .pair
+            let bunnyH = pair ? min(h * 0.27, 250) : (use3D ? min(h * 0.38, 340) : min(h * 0.42, 380))
             ZStack {
                 LobbyBackdrop().ignoresSafeArea()
                 if use3D {
@@ -75,16 +85,32 @@ struct LobbyView: View {
                     Spacer(minLength: 8)
                     // 兔女郎迎宾：点她换一句话、换一个动作
                     HStack(alignment: .bottom, spacing: 0) {
-                        BunnyHostess(line: line, height: bunnyH, groundShadow: true)
-                            .contentShape(Rectangle())
-                            .onTapGesture { greet() }
-                            .accessibilityIdentifier("lobbyBunny")
-                            .padding(.leading, use3D ? w * 0.04 : w * 0.12)
+                        if use3D && Self.bunnyMode == .doors, let line {
+                            // 门口各站一个的时候，说的话单独放在左下角
+                            SpeechBubble(text: line.text, tailOnLeft: true)
+                                .frame(maxWidth: w * 0.52)
+                                .id(line.id)
+                                .padding(.leading, 14).padding(.bottom, 16)
+                        }
+                        if !(use3D && Self.bunnyMode == .doors) {
+                            BunnyHostess(line: line, height: bunnyH, bubbleWidth: pair ? w * 0.5 : nil, groundShadow: true)
+                                .contentShape(Rectangle())
+                                .onTapGesture { greet() }
+                                .accessibilityIdentifier("lobbyBunny")
+                                .padding(.leading, pair ? 2 : (use3D ? w * 0.04 : w * 0.12))
+                        }
                         Spacer(minLength: 0)
-                        // v13 定时送币：每 4 小时领一次
+                        // v13 定时送币：每 4 小时领一次（两边都站人的时候放中间）
                         TimedGiftButton { say(String(localized: "A little gift for you. Come back in 4 hours for more!"), pose: .blowKiss) }
-                            .padding(.trailing, 14)
+                            .padding(.trailing, pair ? 0 : 14)
                             .padding(.bottom, 10)
+                        if pair {
+                            Spacer(minLength: 0)
+                            BunnyHostess(line: BunnyLine(text: "", pose: .blowKiss), height: bunnyH, showBubble: false, groundShadow: true)
+                                .scaleEffect(x: -1, y: 1)
+                                .allowsHitTesting(false)
+                                .padding(.trailing, 2)
+                        }
                     }
                     .frame(height: bunnyH)
                     .padding(.bottom, 4)
@@ -147,6 +173,7 @@ struct LobbyView: View {
         let refresh = {
             doorRects = scene.doorRects()
             signRect = scene.signRect()
+            if Self.bunnyMode == .doors { bunnySpots = scene.bunnySpots() }
         }
         return ZStack(alignment: .topLeading) {
             if !placeholderGone {
@@ -172,6 +199,18 @@ struct LobbyView: View {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { placeholderGone = true }
                         })
                 .opacity(hallReady ? 1 : 0)
+            // 每个门口站一个兔女郎（前排左边那位负责说话）
+            if Self.bunnyMode == .doors {
+                ForEach(Array(bunnySpots.enumerated()), id: \.offset) { i, spot in
+                    let talker = i == 0
+                    BunnyHostess(line: talker ? line : BunnyLine(text: "", pose: Self.doorPoses[i % Self.doorPoses.count]), height: spot.height,
+                                 showBubble: false, groundShadow: true)
+                        .scaleEffect(x: spot.mirrored ? -1 : 1, y: 1)
+                        .allowsHitTesting(false)
+                        .position(x: spot.foot.x, y: spot.foot.y - spot.height / 2)
+                        .opacity(hallReady ? 1 : 0)
+                }
+            }
             ForEach(Array(scene.doors.enumerated()), id: \.offset) { i, door in
                 if i < doorRects.count {
                     let r = doorRects[i]

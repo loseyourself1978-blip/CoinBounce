@@ -13,16 +13,38 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
         let title: String
         let tint: UIColor
         let x: Float
+        /// v14 两排门：前排的门立在地上（floor）、离镜头近（z）、小一号（scale）、朝红毯转一点（yaw）
+        var z: Float = 0
+        var floor = false
+        var scale: Float = 1
+        var yaw: Float = 0
+        var baseY: Float { floor ? 0 : Lobby3DScene.stageHeight }
+        func placed(x: Float, z: Float = 0, floor: Bool = false, scale: Float = 1, yaw: Float = 0) -> Door {
+            Door(screen: screen, identifier: identifier, title: title, tint: tint, x: x, z: z, floor: floor, scale: scale, yaw: yaw)
+        }
     }
+
+    /// 大厅的排法。row = 四扇门在后墙一字排开（v12.9 起）；twoRows = 前后两排（hj 11-29：前排推币机 / 老虎机，后排弹珠台 / 轮盘，分列红毯两边）。
+    /// 现在默认还是 row，-lobbyLayout tworows 看新排法（等 hj 对比后定）
+    enum Layout: String { case row, twoRows = "tworows" }
+    static let layoutMode: Layout = {
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-lobbyLayout"), i + 1 < a.count, let l = Layout(rawValue: a[i + 1].lowercased()) { return l }
+        return .row
+    }()
 
     /// 回大厅时复用同一个场景（搭一次要几十毫秒，还要编译着色器）
     static let shared = Lobby3DScene()
 
     static let doorWidth: Float = 0.82, doorSpacing: Float = 0.92
-    static let stageHeight: Float = 1.2, stageDepth: Float = 2.2
+    /// 两排门时舞台加高，后排的门才不会被前排挡住
+    static var stageHeight: Float { layoutMode == .twoRows ? 1.65 : 1.2 }
+    static let stageDepth: Float = 2.2
     static let doorRect: Float = 1.35            // 拱门直的那一段的高度；上面再加半径 doorWidth/2 的半圆
     static var doorTop: Float { stageHeight + doorRect + doorWidth / 2 }
-    static let plateY: Float = 3.2
+    /// 名牌比门槛高多少
+    static let plateRise: Float = 2.0
+    static var plateY: Float { stageHeight + plateRise }
     static let signCenterY: Float = 4.32, signHeight: Float = 1.1, signWidth: Float = 3.5
     static let cameraHeight: Float = 1.6
     static let fov: CGFloat = 50
@@ -69,8 +91,20 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
         }
     }
 
+    /// 前后两排：前排推币机（左）、老虎机（右）立在红毯两边的地上；后排弹珠台（左）、轮盘（右）在舞台后墙上。四扇门不齐就退回一字排开
+    static func layoutTwoRows(_ shown: [Door]) -> [Door] {
+        func d(_ s: AppRouter.Screen) -> Door? { shown.first { $0.screen == s } }
+        guard let pusher = d(.pusher), let slots = d(.slots), let pinball = d(.pinball), let roulette = d(.roulette) else { return layout(shown) }
+        let fz = stageDepth + 1.5
+        return [pusher.placed(x: -0.86, z: fz, floor: true, scale: 0.8, yaw: 0.2),
+                pinball.placed(x: -0.5, scale: 0.92),
+                roulette.placed(x: 0.5, scale: 0.92),
+                slots.placed(x: 0.86, z: fz, floor: true, scale: 0.8, yaw: -0.2)]
+    }
+
     private override init() {
-        doors = Self.layout(Self.allDoors.filter { AppRouter.isAvailable($0.screen) })
+        let shown = Self.allDoors.filter { AppRouter.isAvailable($0.screen) }
+        doors = Self.layoutMode == .twoRows ? Self.layoutTwoRows(shown) : Self.layout(shown)
         super.init()
         let t0 = CACurrentMediaTime()
         buildLights()
@@ -209,7 +243,7 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
         wall.position = SCNVector3(0, 5, 0)
         fixed.addChildNode(wall)
         // 墙上的两道金线和踢脚
-        box(14, 0.07, 0.06, at: SCNVector3(0, 3.58, 0.03), gold, into: fixed)
+        if Self.layoutMode != .twoRows { box(14, 0.07, 0.06, at: SCNVector3(0, 3.58, 0.03), gold, into: fixed) }   // 两排门时后排的名牌正好在这个高度
         box(14, 0.1, 0.08, at: SCNVector3(0, 5.25, 0.04), gold, into: fixed)
         box(14, 0.12, 0.05, at: SCNVector3(0, Self.stageHeight + 0.06, 0.025), Self.pbr(UIColor(red: 0.25, green: 0.1, blue: 0.04, alpha: 1), metal: 0, rough: 0.4), into: fixed)
 
@@ -233,8 +267,10 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
 
         // 台阶（中间），铺着红毯；红毯一直铺到镜头前
         let carpet = Self.pbr(UIColor(red: 0.62, green: 0.05, blue: 0.12, alpha: 1), metal: 0, rough: 0.9)
-        let stepW: Float = 1.3
-        for i in 0..<3 {
+        let two = Self.layoutMode == .twoRows
+        let stepW: Float = two ? 0.86 : 1.3
+        let steps = two ? 4 : 3
+        for i in 0..<steps {
             let top = h - Float(i + 1) * 0.3
             let depth = Float(i + 1) * 0.32
             box(stepW, top, depth, at: SCNVector3(0, top / 2, d + depth / 2), carpet, into: fixed)
@@ -243,13 +279,13 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
         let runner = SCNNode(geometry: SCNPlane(width: CGFloat(stepW), height: 12))
         runner.geometry!.firstMaterial = carpet
         runner.eulerAngles.x = -.pi / 2
-        runner.position = SCNVector3(0, 0.012, d + 0.96 + 6)
+        runner.position = SCNVector3(0, 0.012, d + Float(steps) * 0.32 + 6)
         fixed.addChildNode(runner)
         for sx in [-1.0, 1.0] as [Float] {
             let edge = SCNNode(geometry: SCNPlane(width: 0.06, height: 12))
             edge.geometry!.firstMaterial = gold
             edge.eulerAngles.x = -.pi / 2
-            edge.position = SCNVector3(sx * (stepW / 2 - 0.06), 0.014, d + 0.96 + 6)
+            edge.position = SCNVector3(sx * (stepW / 2 - 0.06), 0.014, d + Float(steps) * 0.32 + 6)
             fixed.addChildNode(edge)
         }
 
@@ -267,7 +303,7 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
 
         // 红毯两边的礼宾柱和丝绒绳（前景，离镜头近，视差最大）
         let rope = Self.pbr(UIColor(red: 0.7, green: 0.05, blue: 0.12, alpha: 1), metal: 0, rough: 0.8)
-        for sx in [-1.0, 1.0] as [Float] {
+        for sx in (two ? [] : [-1.0, 1.0]) as [Float] {      // 两排门时红毯两边站的是前排的门，不摆礼宾柱
             let x = sx * (stepW / 2 + 0.22)
             let zs: [Float] = [d + 1.5, d + 3.3]
             for z in zs {
@@ -358,7 +394,25 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
     private func buildDoor(_ door: Door) {
         let w = CGFloat(Self.doorWidth), rectH = CGFloat(Self.doorRect), r = w / 2
         let node = SCNNode()
-        node.position = SCNVector3(door.x, Self.stageHeight, 0)
+        node.position = SCNVector3(door.x, door.baseY, door.z)
+        node.scale = SCNVector3(door.scale, door.scale, door.scale)
+        node.eulerAngles.y = door.yaw
+        if door.floor {
+            // 立在地上的门没有墙可靠：后面加一块拱形的深色门楼，门洞的光贴在它上面
+            let bt: CGFloat = 0.075, br = CGFloat(Self.doorWidth) / 2 + bt, bh = CGFloat(Self.doorRect)
+            let back = UIBezierPath()
+            back.move(to: CGPoint(x: -br, y: 0))
+            back.addLine(to: CGPoint(x: -br, y: bh))
+            back.addArc(withCenter: CGPoint(x: 0, y: bh), radius: br, startAngle: .pi, endAngle: 0, clockwise: false)
+            back.addLine(to: CGPoint(x: br, y: 0))
+            back.close()
+            back.flatness = 0.005
+            let slab = SCNShape(path: back, extrusionDepth: 0.34)
+            slab.firstMaterial = Self.pbr(UIColor(red: 0.2, green: 0.04, blue: 0.07, alpha: 1), metal: 0, rough: 0.7)
+            let slabNode = SCNNode(geometry: slab)
+            slabNode.position = SCNVector3(0, 0, -0.17)
+            node.addChildNode(slabNode)
+        }
 
         // 门洞里的光（拱形的发光贴图，贴在墙上）
         let glowH = rectH + r
@@ -406,7 +460,7 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
         pm.emission.intensity = 0.05
         pm.blendMode = .alpha
         plate.geometry!.firstMaterial = pm
-        plate.position = SCNVector3(0, Self.plateY - Self.stageHeight, 0.05)
+        plate.position = SCNVector3(0, Self.plateRise, 0.05)
         node.addChildNode(plate)
 
         // 立体标志：飘在门洞前面，慢慢上下浮动
@@ -646,14 +700,30 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
         guard let view else { return [] }
         placeCamera(sway: .zero)
         SCNTransaction.flush()
-        let hw = Self.doorWidth / 2 + 0.08
         return doors.map { d in
+            let hw = (Self.doorWidth / 2 + 0.08) * d.scale, top = d.baseY + (Self.plateRise + 0.14) * d.scale
             var xs: [CGFloat] = [], ys: [CGFloat] = []
-            for (x, y) in [(d.x - hw, Self.stageHeight), (d.x + hw, Self.stageHeight), (d.x - hw, Self.plateY + 0.14), (d.x + hw, Self.plateY + 0.14)] {
-                let p = view.projectPoint(SCNVector3(x, y, 0.1))
+            for (x, y) in [(d.x - hw, d.baseY), (d.x + hw, d.baseY), (d.x - hw, top), (d.x + hw, top)] {
+                let p = view.projectPoint(SCNVector3(x, y, d.z + 0.1))
                 xs.append(CGFloat(p.x)); ys.append(CGFloat(p.y))
             }
             return CGRect(x: xs.min()!, y: ys.min()!, width: xs.max()! - xs.min()!, height: ys.max()! - ys.min()!)
+        }
+    }
+
+    /// 每扇门旁边站一个兔女郎的位置（脚底在视图里的点、身高多少点、在门的左边还是右边）。
+    /// 后排的站在门的外侧，前排的站在门靠红毯的一侧、往前半步
+    func bunnySpots() -> [(foot: CGPoint, height: CGFloat, mirrored: Bool)] {
+        guard let view else { return [] }
+        placeCamera(sway: .zero)
+        SCNTransaction.flush()
+        return doors.map { d in
+            let side: Float = d.x < 0 ? -1 : 1
+            let x = d.floor ? d.x - side * 0.58 : d.x + side * 0.74      // 前排的站到红毯上，不挡门
+            let z = d.z + (d.floor ? 0.8 : 0.4)
+            let tall: Float = d.floor ? 1.25 : 1.4
+            let a = view.projectPoint(SCNVector3(x, d.baseY, z)), b = view.projectPoint(SCNVector3(x, d.baseY + tall, z))
+            return (CGPoint(x: CGFloat(a.x), y: CGFloat(a.y)), CGFloat(a.y - b.y), d.floor ? side < 0 : side > 0)
         }
     }
 
