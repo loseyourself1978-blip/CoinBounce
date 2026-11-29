@@ -19,7 +19,7 @@ struct LobbyView: View {
     static let bunnyMode: BunnyMode = {
         let a = ProcessInfo.processInfo.arguments
         if let i = a.firstIndex(of: "-lobbyBunnies"), i + 1 < a.count, let m = BunnyMode(rawValue: a[i + 1].lowercased()) { return m }
-        return .single
+        return Lobby3DScene.layoutMode == .twoRows ? .pair : .single
     }()
     private static let doorPoses: [BunnyPose] = [.idle, .clap, .blowKiss, .cheer]
     @State private var placeholderGone = false

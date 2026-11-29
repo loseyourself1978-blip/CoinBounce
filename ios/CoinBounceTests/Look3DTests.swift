@@ -34,10 +34,16 @@ final class Look3DTests: XCTestCase {
     }
 
     // MARK: 大厅
-    func test_lobbyDoors_matchTheRouterAndStandInARow() {
+    func test_lobbyDoors_matchTheRouterAndStandInTwoRows() {
         let scene = Lobby3DScene.shared
         // v14：新弹珠台做完，四扇门都开（v13.3 首发时藏过弹球台）
-        XCTAssertEqual(scene.doors.map(\.identifier), ["doorPusher", "doorRoulette", "doorPachinko", "doorSlots"], "和 2D 大厅同一套标识")
+        // hj 11-29 选了两排门：前排推币机（左）、老虎机（右）立在地上，后排弹珠台、轮盘在舞台上
+        XCTAssertEqual(scene.doors.map(\.identifier), ["doorPusher", "doorPachinko", "doorRoulette", "doorSlots"], "和 2D 大厅同一套标识")
+        XCTAssertEqual(scene.doors.map(\.floor), [true, false, false, true])
+        XCTAssertEqual(scene.doors[1].x, -scene.doors[2].x, accuracy: 1e-5, "后排也左右对称")
+        XCTAssertGreaterThan(scene.doors[0].z, Lobby3DScene.stageDepth, "前排在舞台前面")
+        XCTAssertEqual(scene.doors[0].yaw, -scene.doors[3].yaw, accuracy: 1e-5, "前排两扇门都朝红毯转")
+        XCTAssertEqual(Lobby3DScene.layoutTwoRows(Lobby3DScene.allDoors.filter { $0.screen != .pinball }).map(\.floor), [false, false, false], "门不齐就退回一字排开")
         XCTAssertTrue(scene.doors.allSatisfy { !$0.title.isEmpty })
         XCTAssertEqual(scene.doors[0].x, -scene.doors[3].x, accuracy: 1e-5, "左右对称")
         XCTAssertTrue(AppRouter.isAvailable(.roulette, arguments: []))
@@ -75,7 +81,7 @@ final class Look3DTests: XCTestCase {
                 XCTAssertGreaterThan(r.height, 100)
                 if i > 0 { XCTAssertGreaterThan(r.midX, doors[i - 1].midX, "从左到右") }
                 XCTAssertGreaterThan(r.minY, sign.maxY - 2, "门（含名牌）在招牌下面")
-                XCTAssertLessThan(r.maxY, size.height * 0.7, "门在画面的上半部，下面留给舞台和兔女郎")
+                XCTAssertLessThan(r.maxY, size.height * 0.82, "门下面留一截给兔女郎和红包")
             }
             XCTAssertGreaterThanOrEqual(sign.minY, topInset - 2, "\(size) 招牌没钻到顶栏下面")
             XCTAssertGreaterThan(sign.width, size.width * 0.6)

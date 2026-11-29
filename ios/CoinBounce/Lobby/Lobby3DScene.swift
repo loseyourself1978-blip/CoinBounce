@@ -25,12 +25,12 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
     }
 
     /// 大厅的排法。row = 四扇门在后墙一字排开（v12.9 起）；twoRows = 前后两排（hj 11-29：前排推币机 / 老虎机，后排弹珠台 / 轮盘，分列红毯两边）。
-    /// 现在默认还是 row，-lobbyLayout tworows 看新排法（等 hj 对比后定）
+    /// hj 11-29 对比后选了 twoRows；-lobbyLayout row 还能看旧排法
     enum Layout: String { case row, twoRows = "tworows" }
     static let layoutMode: Layout = {
         let a = ProcessInfo.processInfo.arguments
         if let i = a.firstIndex(of: "-lobbyLayout"), i + 1 < a.count, let l = Layout(rawValue: a[i + 1].lowercased()) { return l }
-        return .row
+        return .twoRows      // hj 11-29 选了 C：两排门 + 前面左右各一个兔女郎
     }()
 
     /// 回大厅时复用同一个场景（搭一次要几十毫秒，还要编译着色器）
