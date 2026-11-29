@@ -327,11 +327,13 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         ramp.eulerAngles.x = ang
         table.addChildNode(ramp)
         solid(SCNBox(width: 1.3, height: 0.1, length: CGFloat(len), chamferRadius: 0), rampM, at: SCNVector3Zero, restitution: 0.1, friction: 0.1, in: ramp)
-        // 坡道面上三个往上指的金色箭头
-        for k in 0..<3 {
-            let arrow = prop(SCNPyramid(width: 0.7, height: 0.7, length: 0.02), gold, at: SCNVector3(0, 0.07, 2.2 - Float(k) * 1.9), in: ramp)
-            arrow.eulerAngles.x = -.pi / 2
-        }
+        // 坡道面：把台面图上坡道那一条（青金石底、金箭头）贴上来，自己带亮度
+        let faceM = pbr(.white, metal: 0.1, rough: 0.35)
+        faceM.diffuse.contents = UIImage(named: "PinballPharaohRamp")
+        faceM.emission.contents = UIImage(named: "PinballPharaohRamp")
+        faceM.emission.intensity = 0.35
+        let face = prop(SCNPlane(width: 1.3, height: CGFloat(len)), faceM, at: SCNVector3(0, 0.052, 0), in: ramp)
+        face.eulerAngles.x = -.pi / 2
         for dx: Float in [-0.7, 0.7] {
             solid(SCNBox(width: 0.1, height: 2.2, length: CGFloat(len), chamferRadius: 0.02), sideM, at: SCNVector3(dx, -0.55, 0), restitution: 0.3, in: ramp)
             let rail = prop(SCNCylinder(radius: 0.06, height: CGFloat(len)), chrome, at: SCNVector3(dx, 0.56, 0), in: ramp)
@@ -376,11 +378,13 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     /// 中央机关：一座金字塔。球打到塔前的靶子，塔尖升起来、亮一下
     private func buildPyramid() {
         // 看得见的是金字塔，碰撞用一个圆柱（斜面会把球铲飞，平的面会让球停住）
-        prop(SCNPyramid(width: 2.2, height: 1.1, length: 2.2), pbr(UIColor(red: 0.95, green: 0.68, blue: 0.22, alpha: 1), metal: 0.9, rough: 0.38), at: SCNVector3(1.9, 0, -0.6))
+        // 转 45 度，四个角对着台面图上那块菱形石台
+        prop(SCNPyramid(width: 1.75, height: 1.2, length: 1.75), pbr(UIColor(red: 0.95, green: 0.68, blue: 0.22, alpha: 1), metal: 0.9, rough: 0.38), at: SCNVector3(1.9, 0, -0.6)).eulerAngles.y = .pi / 4
         solid(SCNCylinder(radius: 1.0, height: 1.2), invisible, at: SCNVector3(1.9, 0.6, -0.6), restitution: 0.5)
         pyramidTop = prop(SCNPyramid(width: 0.9, height: 0.75, length: 0.9),
                           pbr(UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), metal: 1, rough: 0.15, glow: UIColor(red: 1, green: 0.75, blue: 0.2, alpha: 1), intensity: 0.6),
-                          at: SCNVector3(1.9, 0.72, -0.6))
+                          at: SCNVector3(1.9, 0.78, -0.6))
+        pyramidTop.eulerAngles.y = .pi / 4
         let target = solid(SCNBox(width: 1.2, height: 0.7, length: 0.16, chamferRadius: 0.04),
                            pbr(UIColor(red: 0.75, green: 0.05, blue: 0.1, alpha: 1), metal: 0.2, rough: 0.3, glow: UIColor(red: 1, green: 0.15, blue: 0.1, alpha: 1), intensity: 0.7),
                            at: SCNVector3(1.9, 0.35, 0.75), restitution: 0.7, category: Self.catTarget)
