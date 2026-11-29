@@ -75,6 +75,18 @@ final class RampTableTests: XCTestCase {
         XCTAssertEqual(back?.turnActive, false)
     }
 
+    /// 顶部摆片：绕中间角度左右各摆 0.5 弧度，2.3 秒一个来回
+    func test_deflector_swingsAroundBase() {
+        var lo = Float.infinity, hi = -Float.infinity
+        for i in 0..<230 {
+            let a = RampTableScene.deflectorAngle(at: Double(i) / 100)
+            lo = min(lo, a); hi = max(hi, a)
+        }
+        XCTAssertEqual(lo, RampTableScene.deflectorBase - RampTableScene.deflectorSwing, accuracy: 0.01)
+        XCTAssertEqual(hi, RampTableScene.deflectorBase + RampTableScene.deflectorSwing, accuracy: 0.01)
+        XCTAssertEqual(RampTableScene.deflectorAngle(at: 0), RampTableScene.deflectorAngle(at: RampTableScene.deflectorPeriod), accuracy: 0.001)
+    }
+
     func test_coins_floorAndCap() {
         XCTAssertEqual(RampTableRules.coins(forScore: RampTableRules.pointsPerCoin - 1), 0)
         XCTAssertEqual(RampTableRules.coins(forScore: RampTableRules.pointsPerCoin), 1)

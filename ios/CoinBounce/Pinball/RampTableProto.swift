@@ -15,6 +15,10 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     private var drops: [SCNNode] = []
     private var dropDown: Set<Int> = []
     private var holeGlow = SCNNode()
+    private let deflector = SCNNode()
+    /// 摆片的中间角度（从上端指向右下，约 61 度）和左右各摆多少、摆一个来回多少秒
+    static let deflectorBase: Float = -1.063, deflectorSwing: Float = 0.5, deflectorPeriod: Double = 2.3
+    static func deflectorAngle(at clock: Double) -> Float { deflectorBase + deflectorSwing * Float(sin(clock * 2 * .pi / deflectorPeriod)) }
     private let camPos = SCNVector3(0, 21.4, 15.6), camLook = SCNVector3(0, 0.5, 1.0)
     private let args = ProcessInfo.processInfo.arguments
     private lazy var demo = args.contains("-pinballDemo")
@@ -210,7 +214,20 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             wall(5.1 * cos(a0), -5 - 5.1 * sin(a0), 5.1 * cos(a1), -5 - 5.1 * sin(a1), y: 1.0, height: 1.8, invisible)   // 上面接一段看不见的，球翻不过拱顶
         }
         // 拱顶正中偏左一块挡片：发出来的球沿拱顶滑到这里被拨下来，掉进蘑菇柱区（原来会一路滑到左墙，什么都碰不到）
-        wall(-1.5, -9.7, -0.75, -8.35, height: 0.9, thick: 0.18, gold, restitution: 0.25)
+        // hj 11-29：固定的挡片每次都把球送到同一个蘑菇柱上 → 改成绕上端来回摆的摆片，球碰到它时它在哪个角度，落点就偏到哪边
+        let dl: Float = 1.55
+        let dg = SCNBox(width: CGFloat(dl), height: 0.9, length: 0.18, chamferRadius: 0.05)
+        deflector.position = SCNVector3(-1.5, 0.45, -9.7)
+        deflector.eulerAngles.y = Self.deflectorBase
+        prop(dg, gold, at: SCNVector3(dl / 2, 0, 0), in: deflector)
+        prop(SCNCylinder(radius: 0.16, height: 1.0), chrome, at: SCNVector3Zero, in: deflector)
+        let dBody = SCNPhysicsBody(type: .kinematic, shape: SCNPhysicsShape(shapes: [SCNPhysicsShape(geometry: dg, options: nil)],
+                                                                             transforms: [NSValue(scnMatrix4: SCNMatrix4MakeTranslation(dl / 2, 0, 0))]))
+        dBody.restitution = 0.55
+        dBody.friction = 0.2
+        dBody.categoryBitMask = Self.catTable
+        deflector.physicsBody = dBody
+        table.addChildNode(deflector)
         // 发射轨道的内墙；两侧通往挡板的斜导轨
         wall(4.2, -4.6, 4.2, 10)
         let slingL = wall(-5, 3.2, -2.9, 7.05, restitution: 0.25), slingR = wall(4.2, 3.2, 2.1, 7.05, restitution: 0.25)
@@ -579,6 +596,8 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             }
         }
 
+        deflector.eulerAngles.y = Self.deflectorAngle(at: time)
+
         var drained: [SCNNode] = []
         var waiting = false
         for ball in balls {
@@ -599,7 +618,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             }
             if inLane && abs(v.z) < 0.6 && turnPaid && (wallTime - launchAsked < 0.3 || freeRelaunch || (demo && time - lastLaunch > 1.5)) {
                 freeRelaunch = false
-                let k: Float = 27 + Float.random(in: -0.8...0.8)
+                let k: Float = 27 + Float.random(in: -1.2...1.6)
                 ball.physicsBody?.applyForce(table.convertVector(SCNVector3(0, 0, -k), to: nil), asImpulse: true)
                 lastLaunch = time
                 launchAsked = 0
