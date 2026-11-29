@@ -34,18 +34,18 @@ struct HelpView: View {
                 }
                 if AppRouter.isAvailable(.pinball) {
                 Section("Pinball") {
-                    row("circle.fill", "One coin buys one ball. Drag the spring at the bottom right down and let go to launch. Tap the left or right half of the screen to swing that flipper and keep the ball in play.")
-                    row("target", "Score by hitting bumpers, slingshots, the 7-7-7 lanes, the K-Q-J drop targets, the three stars and the Lucky Hole. Every 9,500 points pays 1 coin, and leftover points carry over to your next ball. One ball can win at most 15 coins.")
-                    row("star.circle.fill", "Missions: knock down K-Q-J, hit bumpers 12 times, light the three stars, then shoot the Lucky Hole for the jackpot and a 3-ball multiball. Lighting 7-7-7 raises the bonus multiplier (up to ×5) and lights the Lucky Hole for a mystery prize.")
-                    row("percent", "A ball lost in the first 7 seconds is returned once for free. Return depends on skill: about 50% without flipping, about 95% for average play.")
+                    row("circle.fill", "One coin buys one ball. Tap LAUNCH or the right half of the screen to shoot. Hold the left or right half of the screen to raise that flipper and keep the ball in play.")
+                    row("target", "Score by hitting the bumpers, the stone tablets, the pyramid target, the vortex and the ramp. Knock down all three tablets for the jackpot and a 3-ball multiball. Shoot the ramp again within 10 seconds to multiply it, up to ×3.")
+                    row("star.circle.fill", "Every 3,000 points pays 1 coin, up to 10 coins per ball. A ball lost in the first 6 seconds comes back once for free. Finish the mission shown at the top for a 3,000-point bonus.")
                 }
                 }
-                if AppRouter.isAvailable(.pinball), let st = PinballSaveStore().load()?.stats, st.balls > 0 {
+                if AppRouter.isAvailable(.pinball), let st = RampTableStore().load(), st.balls > 0 {
                     Section("Pinball stats") {
                         stat("Balls played", "\(st.balls)")
                         stat("Coins won", "\(st.coinsWon)")
-                        stat("High score", st.highScore.formatted())
+                        stat("High score", st.bestScore.formatted())
                         stat("Jackpots", "\(st.jackpots)")
+                        stat("Missions completed", "\(st.missionsDone)")
                     }
                 }
                 Section {

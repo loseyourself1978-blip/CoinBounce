@@ -20,6 +20,14 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     private lazy var demo = args.contains("-pinballDemo")
     private lazy var logging = args.contains("-protoLog")
     private var lastLaunch: TimeInterval = 0
+    /// 台子自己的钟（秒）：只在画面跑的时候走，快进（-protoFast，校准返还率用）时走得快。保球、连击、机关的计时都用它
+    private(set) var clock: Double = 0
+    private lazy var speed: Float = args.contains("-protoFast") ? 3 : 1
+    /// 自动演示的水平（-botSkill 0…1，默认 1 = 每球都打、没有延迟）：每次机会有 1-skill 的可能不出手，出手前随机慢 0–0.12 秒
+    private lazy var botSkill: Float = {
+        if let i = args.firstIndex(of: "-botSkill"), i + 1 < args.count, let v = Float(args[i + 1]) { return max(0, min(1, v)) }
+        return 1
+    }()
     private var launchAsked: TimeInterval = 0
     private var slowSince: [ObjectIdentifier: TimeInterval] = [:]
     private var onRail: Set<ObjectIdentifier> = []
@@ -54,7 +62,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         var pressedAt: TimeInterval = 0
         var wantUp = false
         var kicked: Set<ObjectIdentifier> = []
-        var botRelease: TimeInterval = 0, botCooldown: TimeInterval = 0
+        var botRelease: TimeInterval = 0, botCooldown: TimeInterval = 0, botPressAt: TimeInterval = 0
         var rest: Float { left ? -0.44 : 0.44 }
         var up: Float { left ? 0.52 : -0.52 }
         init(left: Bool, pivot: SCNVector3) { self.left = left; self.pivot = pivot; angle = left ? -0.44 : 0.44 }
@@ -159,6 +167,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         scene.physicsWorld.gravity = SCNVector3(0, -70, 0)
         scene.physicsWorld.timeStep = 1.0 / 240
         scene.physicsWorld.contactDelegate = self
+        scene.physicsWorld.speed = CGFloat(speed)
         scene.background.contents = Self.roomBackdrop()
 
         // 台面：10 宽、20 长，远端在 -z。碰撞用一块看不见的厚板，画贴在一张平面上
@@ -201,7 +210,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             wall(5.1 * cos(a0), -5 - 5.1 * sin(a0), 5.1 * cos(a1), -5 - 5.1 * sin(a1), y: 1.0, height: 1.8, invisible)   // 上面接一段看不见的，球翻不过拱顶
         }
         // 拱顶正中偏左一块挡片：发出来的球沿拱顶滑到这里被拨下来，掉进蘑菇柱区（原来会一路滑到左墙，什么都碰不到）
-        wall(-1.5, -9.7, -0.75, -8.35, height: 0.9, thick: 0.18, rubber, restitution: 0.25)
+        wall(-1.5, -9.7, -0.75, -8.35, height: 0.9, thick: 0.18, gold, restitution: 0.25)
         // 发射轨道的内墙；两侧通往挡板的斜导轨
         wall(4.2, -4.6, 4.2, 10)
         let slingL = wall(-5, 3.2, -2.9, 7.05, restitution: 0.25), slingR = wall(4.2, 3.2, 2.1, 7.05, restitution: 0.25)
@@ -211,6 +220,11 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             n.physicsBody?.categoryBitMask = Self.catBumper
             n.physicsBody?.contactTestBitMask = Self.catBall
             n.geometry?.firstMaterial = rubber
+        }
+        // 弹射导轨上端各一根镀铬立柱，顶上红帽
+        for x: Float in [-4.86, 4.06] {
+            prop(SCNCylinder(radius: 0.17, height: 1.05), chrome, at: SCNVector3(x, 0.52, 3.15))
+            prop(SCNSphere(radius: 0.2), rubber, at: SCNVector3(x, 1.08, 3.15))
         }
         // 发射轨道底下的挡块
         solid(SCNBox(width: 0.8, height: 0.8, length: 0.4, chamferRadius: 0.05), rubber, at: SCNVector3(4.6, 0.4, 9.4), restitution: 0.1)
@@ -296,13 +310,24 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                       UIColor(red: 1, green: 0.78, blue: 0.25, alpha: 1), UIColor(red: 0.95, green: 0.25, blue: 0.75, alpha: 1)]
         // 四个蘑菇柱围成一窝，正好在挡片下面：发出来的球先掉进这里弹几下
         for (k, p) in [(Float(0.5), Float(-6.7)), (2.6, -6.2), (1.6, -4.4), (-0.1, -4.8)].enumerated() {
-            let body = solid(SCNCylinder(radius: 0.5, height: 0.9), pbr(UIColor(white: 0.1, alpha: 1), metal: 0.6, rough: 0.3), at: SCNVector3(p.0, 0.45, p.1),
-                             restitution: 0.9, category: Self.catBumper)
+            // 白瓷柱身 + 两道金箍 + 彩色圆顶帽（帽檐一圈金边、顶上一颗金钮）
+            let enamel = pbr(UIColor(white: 0.93, alpha: 1), metal: 0.05, rough: 0.25)
+            enamel.clearCoat.contents = 0.8
+            let body = solid(SCNCylinder(radius: 0.5, height: 0.9), enamel, at: SCNVector3(p.0, 0.45, p.1), restitution: 0.9, category: Self.catBumper)
             body.name = "bumper\(k)"
-            let m = pbr(colors[k], metal: 0.2, rough: 0.25, glow: colors[k], intensity: 0.22)
+            prop(SCNTorus(ringRadius: 0.51, pipeRadius: 0.05), gold, at: SCNVector3(p.0, 0.12, p.1))
+            prop(SCNTorus(ringRadius: 0.51, pipeRadius: 0.04), gold, at: SCNVector3(p.0, 0.6, p.1))
+            let m = pbr(colors[k], metal: 0.2, rough: 0.2, glow: colors[k], intensity: 0.22)
             m.clearCoat.contents = 1.0
-            bumperCaps.append(prop(SCNCylinder(radius: 0.68, height: 0.26), m, at: SCNVector3(p.0, 1.02, p.1)))
-            prop(SCNTorus(ringRadius: 0.55, pipeRadius: 0.06), m, at: SCNVector3(p.0, 0.55, p.1))
+            let cap = SCNNode()
+            cap.position = SCNVector3(p.0, 0.95, p.1)
+            table.addChildNode(cap)
+            let dome = SCNSphere(radius: 0.7)
+            dome.segmentCount = 36
+            prop(dome, m, at: SCNVector3Zero, in: cap).scale = SCNVector3(1, 0.36, 1)
+            prop(SCNTorus(ringRadius: 0.69, pipeRadius: 0.045), gold, at: SCNVector3Zero, in: cap)
+            prop(SCNSphere(radius: 0.13), gold, at: SCNVector3(0, 0.24, 0), in: cap)
+            bumperCaps.append(cap)
             let l = SCNNode()
             l.light = SCNLight()
             l.light!.type = .omni
@@ -321,7 +346,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         let rise: Float = 1.3, run: Float = 6
         let len = hypot(rise, run), ang = atan2(rise, run)
         let rampM = pbr(UIColor(red: 0.1, green: 0.5, blue: 0.55, alpha: 1), metal: 0.3, rough: 0.3, glow: UIColor(red: 0.1, green: 0.85, blue: 0.78, alpha: 1), intensity: 0.25)
-        let sideM = pbr(UIColor(red: 0.16, green: 0.45, blue: 0.5, alpha: 1), metal: 0.7, rough: 0.3)
+        let sideM = pbr(UIColor(red: 0.07, green: 0.14, blue: 0.5, alpha: 1), metal: 0.5, rough: 0.3)      // 青金石蓝，配台面
         let ramp = SCNNode()
         ramp.position = SCNVector3(-1.6, rise / 2 - 0.05, -1.5)
         ramp.eulerAngles.x = ang
@@ -336,7 +361,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         face.eulerAngles.x = -.pi / 2
         for dx: Float in [-0.7, 0.7] {
             solid(SCNBox(width: 0.1, height: 2.2, length: CGFloat(len), chamferRadius: 0.02), sideM, at: SCNVector3(dx, -0.55, 0), restitution: 0.3, in: ramp)
-            let rail = prop(SCNCylinder(radius: 0.06, height: CGFloat(len)), chrome, at: SCNVector3(dx, 0.56, 0), in: ramp)
+            let rail = prop(SCNCylinder(radius: 0.07, height: CGFloat(len)), gold, at: SCNVector3(dx, 0.56, 0), in: ramp)
             rail.eulerAngles.x = .pi / 2
         }
         // 坡道背面封成一个尖角（平的话球会停在上面）
@@ -395,8 +420,11 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     private func buildDropTargets() {
         for k in 0..<3 {
             let g = SCNBox(width: 0.56, height: 0.8, length: 0.16, chamferRadius: 0.04)
-            let m = pbr(UIColor(red: 0.1, green: 0.75, blue: 0.3, alpha: 1), metal: 0.2, rough: 0.3, glow: UIColor(red: 0.2, green: 1, blue: 0.4, alpha: 1), intensity: 0.8)
+            // 砂岩石牌，顶上一道金边
+            let m = pbr(UIColor(red: 0.93, green: 0.84, blue: 0.62, alpha: 1), metal: 0, rough: 0.6, glow: UIColor(red: 1, green: 0.85, blue: 0.5, alpha: 1), intensity: 0.18)
             let n = prop(g, m, at: SCNVector3(-0.45 + Float(k) * 0.62, 0.4, -2.3))
+            prop(SCNBox(width: 0.6, height: 0.09, length: 0.2, chamferRadius: 0.03), gold, at: SCNVector3(0, 0.4, 0), in: n)
+            prop(SCNBox(width: 0.3, height: 0.3, length: 0.02, chamferRadius: 0.02), gold, at: SCNVector3(0, 0.02, 0.085), in: n)
             n.name = "drop\(k)"
             drops.append(n)
         }
@@ -421,6 +449,10 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         m.lightingModel = .constant
         m.diffuse.contents = UIColor(red: 0.35, green: 0.1, blue: 0.9, alpha: 1)
         holeGlow = prop(SCNCylinder(radius: 0.46, height: 0.02), m, at: SCNVector3(Self.hole.x, 0.02, Self.hole.z))
+        let dark = SCNMaterial()
+        dark.lightingModel = .constant
+        dark.diffuse.contents = UIColor(red: 0.04, green: 0, blue: 0.1, alpha: 1)
+        prop(SCNCylinder(radius: 0.3, height: 0.02), dark, at: SCNVector3(Self.hole.x, 0.03, Self.hole.z))
         holeGlow.runAction(.repeatForever(.sequence([.fadeOpacity(to: 0.45, duration: 0.6), .fadeOpacity(to: 1, duration: 0.6)])))
         let l = SCNNode()
         l.light = SCNLight()
@@ -475,6 +507,9 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         }
     }
 
+    /// 切到后台 / 打开设置时停住（物理和动画一起停）
+    func setPaused(_ paused: Bool) { scene.isPaused = paused }
+
     /// 发射道里有球等着发（渲染线程每帧更新，主线程读）
     private(set) var ballWaiting = true
 
@@ -515,8 +550,11 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
 
     // MARK: 每帧：挡板、掉球、发射、吸球洞、多球、自动打
     func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
-        let dt = Float(min(1.0 / 30, max(1.0 / 240, time - lastTime)))
-        lastTime = time
+        let wallTime = time
+        let dt = Float(min(1.0 / 30, max(1.0 / 240, wallTime - lastTime))) * speed
+        lastTime = wallTime
+        clock += Double(dt)
+        let time = clock
 
         // 多球大奖：再放两个球，从拱顶下面掉进蘑菇柱区
         if pendingMultiball {
@@ -559,7 +597,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 lastWant = time
                 DispatchQueue.main.async { self.onWantsTurn?() }
             }
-            if inLane && abs(v.z) < 0.6 && turnPaid && (time - launchAsked < 0.3 || freeRelaunch || (demo && time - lastLaunch > 1.5)) {
+            if inLane && abs(v.z) < 0.6 && turnPaid && (wallTime - launchAsked < 0.3 || freeRelaunch || (demo && time - lastLaunch > 1.5)) {
                 freeRelaunch = false
                 let k: Float = 27 + Float.random(in: -0.8...0.8)
                 ball.physicsBody?.applyForce(table.convertVector(SCNVector3(0, 0, -k), to: nil), asImpulse: true)
@@ -600,10 +638,12 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 for f in [flipperL, flipperR] where !f.pressed && time > f.botCooldown && p.y < 0.9 {
                     let (a, h) = f.local(p)
                     if a > 0.75, a < 1.7, h > 0, h < 0.85 {
-                        f.pressed = true
-                        f.pressedAt = time
-                        f.botRelease = time + 0.2
-                        f.botCooldown = time + 0.5
+                        if Float.random(in: 0..<1) < botSkill {
+                            f.botPressAt = time + (botSkill < 1 ? Double.random(in: 0...0.12) : 0)
+                            f.botCooldown = time + 0.6
+                        } else {
+                            f.botCooldown = time + 0.7      // 这次没反应过来
+                        }
                     }
                 }
             }
@@ -613,7 +653,16 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             }
         }
         ballWaiting = waiting
-        if demo { for f in [flipperL, flipperR] where f.pressed && time > f.botRelease { f.pressed = false } }
+        if demo {
+            for f in [flipperL, flipperR] {
+                if f.botPressAt > 0, time >= f.botPressAt {
+                    f.botPressAt = 0
+                    f.pressed = true
+                    f.pressedAt = wallTime
+                    f.botRelease = time + 0.2
+                } else if f.pressed && time > f.botRelease { f.pressed = false }
+            }
+        }
         // 掉下去的球：多出来的直接拿走，最后一个回发射轨道
         for ball in drained {
             if balls.count > 1 {
@@ -636,8 +685,8 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 }
             }
         }
-        stepFlipper(flipperL, dt: dt, time: time)
-        stepFlipper(flipperR, dt: dt, time: time)
+        stepFlipper(flipperL, dt: dt, time: wallTime)
+        stepFlipper(flipperR, dt: dt, time: wallTime)
     }
 
     // MARK: 碰撞：蘑菇柱弹开、弹射导轨、三连靶、金字塔的靶子
@@ -677,7 +726,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 // 三块全倒：大奖 + 多球，两秒半后靶子重新立起来
                 emit(.dropsComplete)
                 pendingMultiball = true
-                resetDropsAt = lastTime + 2.5
+                resetDropsAt = clock + 2.5
                 sound(.jackpot)
                 if logging { print("PB JACKPOT") }
             } else {
@@ -693,11 +742,15 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     }
 }
 
-/// 新弹珠台的画面：全屏 3D + 左右半屏按住抬挡板（右半屏顺带发球）+ 右下角发射 + 顶上金币和得分
-struct RampTableProtoView: View {
+/// 新弹珠台的画面：全屏 3D + 左右半屏按住抬挡板（右半屏顺带发球）+ 右下角发射 + 顶上金币、任务和得分
+struct RampTableView: View {
     var onExit: () -> Void
     @StateObject private var game = RampTableGame()
     @ObservedObject private var gameState = GameState.shared
+    @ObservedObject private var ads = AdsManager.shared
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showAdUnavailableHint = false
+    @State private var showSettings = false
 
     var body: some View {
         ZStack {
@@ -705,56 +758,88 @@ struct RampTableProtoView: View {
             if game.banner?.big == true {
                 Fireworks().blendMode(.plusLighter).allowsHitTesting(false).ignoresSafeArea()
             }
-            FlipperTouchView(table: game.scene, onLaunch: { game.launchTapped() }).ignoresSafeArea()
+            FlipperTouchView(table: game.scene, onLaunch: { game.launchTapped() })
+                .ignoresSafeArea()
+                .accessibilityIdentifier("rampTable")
             if let banner = game.banner {
                 Text(verbatim: banner.text)
-                    .font(.system(size: banner.big ? 40 : 28, weight: .black, design: .rounded))
+                    .font(.system(size: banner.big ? 36 : 26, weight: .black, design: .rounded))
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
                     .foregroundStyle(LinearGradient(colors: [.white, ArtPalette.goldLight, ArtPalette.gold], startPoint: .top, endPoint: .bottom))
                     .shadow(color: .black, radius: 2).shadow(color: .orange, radius: 12)
+                    .padding(.horizontal, 20)
                     .id(banner.id)
                     .transition(.asymmetric(insertion: .scale(scale: 0.3).combined(with: .opacity), removal: .opacity))
                     .offset(y: -90)
                     .allowsHitTesting(false)
             }
-            VStack {
+            VStack(spacing: 6) {
                 HStack(spacing: 8) {
                     LobbyBackButton {
-                        game.settle()
+                        leave()
                         onExit()
                     }
-                    CoinBalanceView(coins: gameState.availableCoins, height: 30, width: 130)
-                    Spacer()
-                    Text(verbatim: "\(game.rules.score)")
-                        .font(.system(size: 28, weight: .black, design: .monospaced))
+                    CoinBalanceView(coins: gameState.availableCoins, height: 30, width: 118)
+                    Spacer(minLength: 0)
+                    if ads.adsEnabled {
+                        AdHUDButton(ads: ads, gameState: gameState, showUnavailableHint: $showAdUnavailableHint)
+                            .frame(width: AdHUDButton.size.width, height: AdHUDButton.size.height)
+                    }
+                    SettingsButton { showSettings = true }
+                }
+                .frame(height: 36)
+                .padding(.horizontal, 10).padding(.top, 4)
+                // 得分 + 当前任务
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: game.rules.mission.title(progress: game.rules.missionProgress))
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundColor(.white.opacity(0.92))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .accessibilityIdentifier("rampMission")
+                    Spacer(minLength: 6)
+                    Text(verbatim: game.rules.score.formatted())
+                        .font(.system(size: 24, weight: .black, design: .monospaced))
                         .foregroundColor(ArtPalette.goldLight)
                         .shadow(color: .orange.opacity(0.8), radius: 6)
                         .contentTransition(.numericText())
+                        .accessibilityIdentifier("rampScore")
                 }
-                .padding(.horizontal, 14).padding(.top, 6)
+                .padding(.horizontal, 12).padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.45)))
+                .padding(.horizontal, 10)
+                .allowsHitTesting(false)
                 Spacer()
                 HStack(alignment: .bottom) {
-                    // 左下角：没币的提示，或者上一球换到的金币
+                    // 左下角：没币的提示，或者上一球换到的金币，或者一球多少钱
                     Group {
                         if game.outOfCoins {
-                            Text("Not enough coins")
+                            if ads.adsEnabled { Text("Not enough coins. Watch an ad for +50!") } else { Text("Not enough coins") }
                         } else if let win = game.lastWin, !game.rules.turnActive {
-                            Text(verbatim: "+\(win)  🪙")
+                            Text("You win \(win)!")
+                        } else if !game.rules.turnActive {
+                            Text("1 coin per ball")
                         }
                     }
-                    .font(.system(size: 18, weight: .black, design: .rounded))
+                    .font(.system(size: 16, weight: .black, design: .rounded))
                     .foregroundColor(ArtPalette.goldLight)
                     .shadow(color: .black, radius: 2)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
                     .padding(.leading, 18).padding(.bottom, 30)
                     .allowsHitTesting(false)
                     Spacer()
                     Button { game.launchTapped() } label: {
-                        Text(verbatim: "LAUNCH")
+                        Text("LAUNCH")
                             .font(.system(size: 16, weight: .black, design: .rounded))
                             .foregroundColor(Color(red: 0.25, green: 0.1, blue: 0))
                             .padding(.horizontal, 18).padding(.vertical, 12)
                             .background(Capsule().fill(LinearGradient(colors: [ArtPalette.goldLight, ArtPalette.gold, ArtPalette.goldDeep], startPoint: .top, endPoint: .bottom)))
                             .overlay(Capsule().stroke(ArtPalette.outline, lineWidth: 1.5))
                     }
+                    .accessibilityIdentifier("rampLaunch")
                     .padding(.trailing, 16).padding(.bottom, 20)
                 }
             }
@@ -763,7 +848,19 @@ struct RampTableProtoView: View {
         .defersSystemGestures(on: .bottom)
         .animation(.spring(response: 0.25, dampingFraction: 0.55), value: game.banner)
         .animation(.easeOut(duration: 0.2), value: game.rules.score)
-        .onDisappear { game.settle() }
+        .sheet(isPresented: $showSettings) { SettingsView() }
+        .onChange(of: showSettings) { game.scene.setPaused($0) }
+        .onChange(of: scenePhase) { phase in
+            game.scene.setPaused(phase != .active || showSettings)
+            if phase == .background { leave() }
+        }
+        .onChange(of: gameState.availableCoins) { _ in game.clearOutOfCoins() }
+        .onDisappear { leave() }
+    }
+
+    private func leave() {
+        game.settle()
+        gameState.saveNow()
     }
 }
 

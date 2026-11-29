@@ -38,7 +38,8 @@ final class AppRouter: ObservableObject {
     /// v13.3 首发先不开的游戏。hj 2026-11-23 先定了轮盘和弹球台都隐藏，当天在手机上看过以后改成只隐藏弹球台
     /// （轮盘玩法完整，放回大厅）。
     /// 代码都还在；调试参数 -showAllGames 可以把门都显示出来，-startRoulette / -startPinball 也还能直接进
-    static let hiddenAtLaunch: Set<Screen> = [.pinball]
+    /// v14（hj 11-29）：新的立体弹珠台做完，放回大厅；现在没有隐藏的游戏
+    static let hiddenAtLaunch: Set<Screen> = []
     static func isAvailable(_ screen: Screen, arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {
         arguments.contains("-showAllGames") || !hiddenAtLaunch.contains(screen)
     }

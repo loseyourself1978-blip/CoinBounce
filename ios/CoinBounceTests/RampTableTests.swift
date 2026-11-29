@@ -5,7 +5,7 @@ import XCTest
 final class RampTableTests: XCTestCase {
     func test_noPoints_beforeTurnStarts() {
         var r = RampTableRules()
-        XCTAssertEqual(r.add(.bumper, at: 0), 0)
+        XCTAssertEqual(r.add(.bumper, at: 0).points, 0)
         XCTAssertEqual(r.endTurn(), 0, "没开始的一球结算不给币")
         XCTAssertEqual(r.balls, 0)
     }
@@ -13,25 +13,66 @@ final class RampTableTests: XCTestCase {
     func test_points_perEvent() {
         var r = RampTableRules()
         r.startTurn()
-        XCTAssertEqual(r.add(.bumper, at: 0), 100)
-        XCTAssertEqual(r.add(.sling, at: 0), 10)
-        XCTAssertEqual(r.add(.drop, at: 0), 300)
-        XCTAssertEqual(r.add(.target, at: 0), 500)
-        XCTAssertEqual(r.add(.hole, at: 0), 2000)
-        XCTAssertEqual(r.add(.dropsComplete, at: 0), 5000)
-        XCTAssertEqual(r.add(.ballSaved, at: 0), 0)
-        XCTAssertEqual(r.score, 7910)
+        XCTAssertEqual(r.add(.bumper, at: 0).points, 100)
+        XCTAssertEqual(r.add(.sling, at: 0).points, 10)
+        XCTAssertEqual(r.add(.drop, at: 0).points, 300)
+        XCTAssertEqual(r.add(.target, at: 0).points, 500)
+        XCTAssertEqual(r.add(.hole, at: 0).points, 2000)
+        XCTAssertEqual(r.add(.dropsComplete, at: 0).points, 5000)
+        XCTAssertEqual(r.add(.ballSaved, at: 0).points, 0)
+        XCTAssertEqual(r.score, 7910, "第一个任务是撞 8 次蘑菇柱，这里只撞了 1 次，没有任务奖")
         XCTAssertEqual(r.jackpots, 1)
     }
 
     func test_rampCombo_buildsWithinWindow_capsAtThree_resetsAfter() {
         var r = RampTableRules()
         r.startTurn()
-        XCTAssertEqual(r.add(.ramp, at: 0), 1000)
-        XCTAssertEqual(r.add(.ramp, at: 5), 2000)
-        XCTAssertEqual(r.add(.ramp, at: 12), 3000)
-        XCTAssertEqual(r.add(.ramp, at: 15), 3000, "最多 3 倍")
-        XCTAssertEqual(r.add(.ramp, at: 15 + RampTableRules.rampComboWindow + 0.1), 1000, "隔太久从头算")
+        XCTAssertEqual(r.add(.ramp, at: 0).points, 1000)
+        XCTAssertEqual(r.add(.ramp, at: 5).points, 2000)
+        XCTAssertEqual(r.add(.ramp, at: 12).points, 3000)
+        XCTAssertEqual(r.add(.ramp, at: 15).points, 3000, "最多 3 倍")
+        XCTAssertEqual(r.add(.ramp, at: 15 + RampTableRules.rampComboWindow + 0.1).points, 1000, "隔太久从头算")
+    }
+
+    /// 任务：撞 8 次蘑菇柱 → 上 2 次坡道 → 打倒 3 块石牌 → 进 1 次漩涡，做完一个奖 3000 分换下一个，四个轮完回到第一个；进度跨球保留
+    func test_missions_cycleAndReward_andProgressSurvivesTurns() {
+        var r = RampTableRules()
+        r.startTurn()
+        for _ in 0..<7 { XCTAssertNil(r.add(.bumper, at: 0).completed) }
+        XCTAssertEqual(r.missionProgress, 7)
+        _ = r.endTurn()
+        r.startTurn()
+        XCTAssertEqual(r.missionProgress, 7, "下一球接着做")
+        let done = r.add(.bumper, at: 0)
+        XCTAssertEqual(done.completed, .bumpers)
+        XCTAssertEqual(done.points, 100 + RampTableRules.missionReward)
+        XCTAssertEqual(r.mission, .ramps)
+        XCTAssertNil(r.add(.bumper, at: 1).completed, "换了任务以后蘑菇柱不算进度")
+        XCTAssertEqual(r.missionProgress, 0)
+        XCTAssertNil(r.add(.ramp, at: 100).completed)
+        XCTAssertEqual(r.add(.ramp, at: 200).completed, .ramps)
+        XCTAssertNil(r.add(.drop, at: 0).completed)
+        XCTAssertNil(r.add(.drop, at: 0).completed)
+        XCTAssertEqual(r.add(.dropsComplete, at: 0).completed, .tablets, "第三块石牌倒下 = 大奖那一下")
+        XCTAssertEqual(r.add(.hole, at: 0).completed, .vortex)
+        XCTAssertEqual(r.mission, .bumpers, "轮完回到第一个")
+        XCTAssertEqual(r.missionsDone, 4)
+    }
+
+    /// 存档：任务进度和统计能存能读；存下来的如果是打到一半的球，读回来时已经结束
+    func test_store_roundTrip() {
+        let defaults = UserDefaults(suiteName: "RampTableTests")!
+        defaults.removePersistentDomain(forName: "RampTableTests")
+        let store = RampTableStore(defaults: defaults)
+        XCTAssertNil(store.load())
+        var r = RampTableRules()
+        r.startTurn()
+        for _ in 0..<3 { r.add(.bumper, at: 0) }
+        store.save(r)
+        let back = store.load()
+        XCTAssertEqual(back?.missionProgress, 3)
+        XCTAssertEqual(back?.balls, 1)
+        XCTAssertEqual(back?.turnActive, false)
     }
 
     func test_coins_floorAndCap() {
@@ -44,12 +85,14 @@ final class RampTableTests: XCTestCase {
     func test_endTurn_paysOnce_andNewTurnStartsFromZero() {
         var r = RampTableRules()
         r.startTurn()
-        for _ in 0..<3 { r.add(.dropsComplete, at: 0) }
+        for _ in 0..<3 { r.add(.target, at: 0) }
+        for _ in 0..<7 { r.add(.hole, at: 0) }
+        XCTAssertEqual(r.score, 15500)
         let c = r.endTurn()
-        XCTAssertEqual(c, 15000 / RampTableRules.pointsPerCoin)
+        XCTAssertEqual(c, 15500 / RampTableRules.pointsPerCoin)
         XCTAssertEqual(r.endTurn(), 0, "同一球不会结算两次")
         XCTAssertEqual(r.coinsWon, c)
-        XCTAssertEqual(r.bestScore, 15000)
+        XCTAssertEqual(r.bestScore, 15500)
         r.startTurn()
         XCTAssertEqual(r.score, 0)
         XCTAssertEqual(r.balls, 2)
@@ -59,7 +102,7 @@ final class RampTableTests: XCTestCase {
     func test_game_spendsOnLaunch_andRefusesWhenBroke() {
         var coins = 1
         let wallet = CoinBounce.PachinkoWallet(balance: { coins }, spend: { n in guard coins >= n else { return false }; coins -= n; return true }, credit: { coins += $0 })
-        let g = RampTableGame(wallet: wallet)
+        let g = RampTableGame(wallet: wallet, store: nil)
         g.launchTapped()
         XCTAssertEqual(coins, 0)
         XCTAssertTrue(g.rules.turnActive)

@@ -40,12 +40,12 @@ struct RootView: View {
                     .transition(.opacity)
             }
             if router.screen == .pinball {
-                // v14 立体样台：-startPinball -pinballProto（给 hj 判断 3D 手感用，不计分）
-                if ProcessInfo.processInfo.arguments.contains("-pinballProto") {
-                    RampTableProtoView(onExit: { router.backToLobby() })
+                // v14：新的立体弹珠台顶替旧台（旧台调试参数 -pinballOld 还能进）
+                if ProcessInfo.processInfo.arguments.contains("-pinballOld") {
+                    PinballView(onExit: { router.backToLobby() })
                         .transition(.opacity)
                 } else {
-                    PinballView(onExit: { router.backToLobby() })
+                    RampTableView(onExit: { router.backToLobby() })
                         .transition(.opacity)
                 }
             }

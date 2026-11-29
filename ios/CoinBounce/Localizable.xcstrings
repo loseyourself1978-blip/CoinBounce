@@ -752,13 +752,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保球！再来一次"
+            "value": "保球！再来一颗"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "保球！再來一次"
+            "value": "保球！再來一顆"
           }
         },
         "ja": {
@@ -5682,6 +5682,351 @@
           "stringUnit": {
             "state": "translated",
             "value": "無料メダルの準備ができたよ。お年玉袋をタップ！"
+          }
+        }
+      }
+    },
+    "LAUNCH": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发射"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發射"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発射"
+          }
+        }
+      }
+    },
+    "1 coin per ball": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每球 1 枚金币"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每球 1 枚金幣"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 球 メダル 1 枚"
+          }
+        }
+      }
+    },
+    "JACKPOT +%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大奖 +%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大獎 +%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャックポット +%lld"
+          }
+        }
+      }
+    },
+    "RAMP +%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "坡道 +%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "坡道 +%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランプ +%lld"
+          }
+        }
+      }
+    },
+    "RAMP ×%lld +%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "坡道 ×%lld +%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "坡道 ×%lld +%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランプ ×%lld +%lld"
+          }
+        }
+      }
+    },
+    "VORTEX +%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "漩涡 +%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "漩渦 +%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボルテックス +%lld"
+          }
+        }
+      }
+    },
+    "MISSION COMPLETE +%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务完成 +%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務完成 +%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミッション達成 +%lld"
+          }
+        }
+      }
+    },
+    "Mission: hit the bumpers %lld/%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务：撞蘑菇柱 %lld/%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務：撞蘑菇柱 %lld/%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミッション：バンパーに当てる %lld/%lld"
+          }
+        }
+      }
+    },
+    "Mission: shoot the ramp %lld/%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务：冲上坡道 %lld/%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務：衝上坡道 %lld/%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミッション：ランプに通す %lld/%lld"
+          }
+        }
+      }
+    },
+    "Mission: knock down the tablets %lld/%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务：打倒石牌 %lld/%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務：打倒石牌 %lld/%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミッション：石板を倒す %lld/%lld"
+          }
+        }
+      }
+    },
+    "Mission: sink a ball in the vortex %lld/%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务：把球打进漩涡 %lld/%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務：把球打進漩渦 %lld/%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミッション：ボルテックスに入れる %lld/%lld"
+          }
+        }
+      }
+    },
+    "Missions completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成的任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成的任務"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "達成ミッション"
+          }
+        }
+      }
+    },
+    "One coin buys one ball. Tap LAUNCH or the right half of the screen to shoot. Hold the left or right half of the screen to raise that flipper and keep the ball in play.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一枚金币发一颗球。点「发射」或屏幕右半边发球。按住屏幕左半边或右半边抬起那一侧的挡板，别让球掉下去。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一枚金幣發一顆球。點「發射」或螢幕右半邊發球。按住螢幕左半邊或右半邊抬起那一側的擋板，別讓球掉下去。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メダル 1 枚でボール 1 球。「発射」か画面の右半分をタップして打ち出します。画面の左半分・右半分を押している間、その側のフリッパーが上がります。ボールを落とさないようにしましょう。"
+          }
+        }
+      }
+    },
+    "Score by hitting the bumpers, the stone tablets, the pyramid target, the vortex and the ramp. Knock down all three tablets for the jackpot and a 3-ball multiball. Shoot the ramp again within 10 seconds to multiply it, up to ×3.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撞蘑菇柱、石牌、金字塔靶、漩涡和冲上坡道都能得分。三块石牌全部打倒是大奖，并且再放两颗球进场。10 秒内再次冲上坡道会加倍，最多 3 倍。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撞蘑菇柱、石牌、金字塔靶、漩渦和衝上坡道都能得分。三塊石牌全部打倒是大獎，並且再放兩顆球進場。10 秒內再次衝上坡道會加倍，最多 3 倍。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンパー、石板、ピラミッドのターゲット、ボルテックス、ランプで得点。石板を 3 枚すべて倒すとジャックポットで、3 球のマルチボールになります。10 秒以内にもう一度ランプを通すと倍率が上がります（最大 ×3）。"
+          }
+        }
+      }
+    },
+    "Every 3,000 points pays 1 coin, up to 10 coins per ball. A ball lost in the first 6 seconds comes back once for free. Finish the mission shown at the top for a 3,000-point bonus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 3,000 分换 1 枚金币，一球最多换 10 枚。发球后 6 秒内掉下去的球免费还一颗（每球一次）。完成顶上显示的任务再奖 3,000 分。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 3,000 分換 1 枚金幣，一球最多換 10 枚。發球後 6 秒內掉下去的球免費還一顆（每球一次）。完成頂上顯示的任務再獎 3,000 分。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3,000 点ごとにメダル 1 枚、1 球で最大 10 枚。発射から 6 秒以内に落ちたボールは 1 回だけ無料で戻ります。画面上部のミッションを達成すると 3,000 点のボーナス。"
           }
         }
       }
