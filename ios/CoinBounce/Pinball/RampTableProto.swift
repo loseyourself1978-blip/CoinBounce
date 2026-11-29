@@ -291,7 +291,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             let body = solid(SCNCylinder(radius: 0.5, height: 0.9), pbr(UIColor(white: 0.1, alpha: 1), metal: 0.6, rough: 0.3), at: SCNVector3(p.0, 0.45, p.1),
                              restitution: 0.9, category: Self.catBumper)
             body.name = "bumper\(k)"
-            let m = pbr(colors[k], metal: 0.2, rough: 0.25, glow: colors[k], intensity: 0.5)
+            let m = pbr(colors[k], metal: 0.2, rough: 0.25, glow: colors[k], intensity: 0.22)
             m.clearCoat.contents = 1.0
             bumperCaps.append(prop(SCNCylinder(radius: 0.68, height: 0.26), m, at: SCNVector3(p.0, 1.02, p.1)))
             prop(SCNTorus(ringRadius: 0.55, pipeRadius: 0.06), m, at: SCNVector3(p.0, 0.55, p.1))
@@ -299,8 +299,8 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             l.light = SCNLight()
             l.light!.type = .omni
             l.light!.color = colors[k]
-            l.light!.intensity = 150
-            l.light!.attenuationEndDistance = 5
+            l.light!.intensity = 45
+            l.light!.attenuationEndDistance = 3.5
             l.position = SCNVector3(p.0, 1.8, p.1)
             table.addChildNode(l)
             bumperLights.append(l)
@@ -414,7 +414,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         l.light = SCNLight()
         l.light!.type = .omni
         l.light!.color = UIColor(red: 0.6, green: 0.3, blue: 1, alpha: 1)
-        l.light!.intensity = 160
+        l.light!.intensity = 60
         l.light!.attenuationEndDistance = 4
         l.position = SCNVector3(Self.hole.x, 1.2, Self.hole.z)
         table.addChildNode(l)
@@ -423,7 +423,8 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     private func makeBall() -> SCNNode {
         let g = SCNSphere(radius: Self.ballR)
         g.segmentCount = 32
-        g.firstMaterial = pbr(UIColor(white: 0.95, alpha: 1), metal: 1, rough: 0.06)
+        // 球自己带一点白光（hj 11-29：上方灯太亮时看不清球），在哪块图案上都压得住
+        g.firstMaterial = pbr(UIColor(white: 0.97, alpha: 1), metal: 1, rough: 0.1, glow: .white, intensity: 0.35)
         let ball = SCNNode(geometry: g)
         let b = SCNPhysicsBody(type: .dynamic, shape: SCNPhysicsShape(geometry: g, options: nil))
         b.mass = 1
@@ -471,7 +472,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         cam.projectionDirection = .vertical
         cam.zNear = 0.5; cam.zFar = 120
         cam.wantsHDR = true
-        cam.bloomIntensity = 0.6; cam.bloomThreshold = 0.85; cam.bloomBlurRadius = 6
+        cam.bloomIntensity = 0.25; cam.bloomThreshold = 1.0; cam.bloomBlurRadius = 4
         cam.exposureOffset = 0.25
         cam.wantsExposureAdaptation = false
         cam.vignettingIntensity = 0.25; cam.vignettingPower = 1.0
@@ -621,7 +622,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             // 撞一下，柱顶的灯猛亮一下再暗回去
             let light = bumperLights[k]
             light.removeAllActions()
-            light.runAction(.customAction(duration: 0.3) { n, t in n.light?.intensity = 150 + 1500 * (1 - t / 0.3) })
+            light.runAction(.customAction(duration: 0.3) { n, t in n.light?.intensity = 45 + 380 * (1 - t / 0.3) })
             sound(.baffleHit)
             DispatchQueue.main.async { HapticManager.shared.baffleHit() }
             score(100)
