@@ -30,9 +30,17 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     private var pendingMultiball = false
     private var resetDropsAt: TimeInterval = 0
 
-    /// 得分和事件（画面上飘字用）：蘑菇柱 100、弹射 10、三连靶每块 300、金字塔靶 500、走完铁丝轨道 1000、吸球洞 2000、三连靶全倒 5000 + 多球
-    var onScore: ((Int, String?) -> Void)?
-    private func score(_ n: Int, _ label: String? = nil) { DispatchQueue.main.async { self.onScore?(n, label) } }
+    /// 台面上发生的事（主线程回调）：计分、飘字、金币都在 RampTableGame 里
+    var onEvent: ((RampTableRules.Event) -> Void)?
+    /// 自动演示时球在发射道里等着、但这一球还没付币：请外面开一球
+    var onWantsTurn: (() -> Void)?
+    /// 这一球打完了（最后一颗球掉下去，而且不在保球时间里）
+    var onTurnEnd: (() -> Void)?
+    /// 这一球付过币了（主线程设）。没付不发球
+    var turnPaid = false
+    private var savedThisTurn = false, freeRelaunch = false
+    private var lastWant: TimeInterval = 0
+    private func emit(_ e: RampTableRules.Event) { DispatchQueue.main.async { self.onEvent?(e) } }
     private func sound(_ s: SoundEffect) { DispatchQueue.main.async { AudioManager.shared.play(s) } }
 
     /// 一块挡板：角度自己一帧一帧推（不用动作），这样知道它这一帧扫过了哪里、转得多快，
@@ -463,6 +471,9 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         }
     }
 
+    /// 发射道里有球等着发（渲染线程每帧更新，主线程读）
+    private(set) var ballWaiting = true
+
     /// 发射（主线程调）：球在发射轨道里才有用，0.3 秒内有效
     func launch() { launchAsked = CACurrentMediaTime() }
 
@@ -527,6 +538,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         }
 
         var drained: [SCNNode] = []
+        var waiting = false
         for ball in balls {
             let id = ObjectIdentifier(ball)
             let p = ball.presentation.position            // 台面坐标
@@ -538,7 +550,13 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 continue
             }
             let inLane = p.x > 4.25 && p.z > 6.5
-            if inLane && abs(v.z) < 0.6 && (time - launchAsked < 0.3 || (demo && time - lastLaunch > 1.5)) {
+            if inLane && abs(v.z) < 0.6 { waiting = true }
+            if inLane && abs(v.z) < 0.6 && !turnPaid && demo && time - lastWant > 1 {
+                lastWant = time
+                DispatchQueue.main.async { self.onWantsTurn?() }
+            }
+            if inLane && abs(v.z) < 0.6 && turnPaid && (time - launchAsked < 0.3 || freeRelaunch || (demo && time - lastLaunch > 1.5)) {
+                freeRelaunch = false
                 let k: Float = 27 + Float.random(in: -0.8...0.8)
                 ball.physicsBody?.applyForce(table.convertVector(SCNVector3(0, 0, -k), to: nil), asImpulse: true)
                 lastLaunch = time
@@ -549,7 +567,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             // 吸球洞
             if held == nil, time > holeReady, p.y < 0.5, hypot(p.x - Self.hole.x, p.z - Self.hole.z) < 0.5 {
                 held = (ball, time + 1.0)
-                score(2000, "HOLE +2000")
+                emit(.hole)
                 sound(.winSmall)
                 DispatchQueue.main.async { HapticManager.shared.fruitLit() }
                 if logging { print("PB HOLE") }
@@ -569,7 +587,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             if rail != onRail.contains(id) {
                 if rail { onRail.insert(id) } else {
                     onRail.remove(id)
-                    if p.z > 1 { score(1000, "RAMP +1000"); sound(.fruitLit); DispatchQueue.main.async { HapticManager.shared.fruitLit() } }
+                    if p.z > 1 { emit(.ramp); sound(.fruitLit); DispatchQueue.main.async { HapticManager.shared.fruitLit() } }
                 }
                 if logging { print(rail ? "PB RAIL on" : String(format: "PB RAIL off x=%.2f y=%.2f z=%.2f", p.x, p.y, p.z)) }
             }
@@ -590,6 +608,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 print(String(format: "PB %.1f  %.2f %.2f %.2f  v %.1f %.1f %.1f", time, p.x, p.y, p.z, v.x, v.y, v.z))
             }
         }
+        ballWaiting = waiting
         if demo { for f in [flipperL, flipperR] where f.pressed && time > f.botRelease { f.pressed = false } }
         // 掉下去的球：多出来的直接拿走，最后一个回发射轨道
         for ball in drained {
@@ -601,6 +620,16 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 ball.removeFromParentNode()
             } else {
                 resetBall(ball)
+                if turnPaid && !savedThisTurn && time - lastLaunch < RampTableRules.ballSaveTime {
+                    // 保球：刚发出去就掉了，免费还一颗，自动再发
+                    savedThisTurn = true
+                    freeRelaunch = true
+                    emit(.ballSaved)
+                } else if turnPaid {
+                    turnPaid = false
+                    savedThisTurn = false
+                    DispatchQueue.main.async { self.onTurnEnd?() }
+                }
             }
         }
         stepFlipper(flipperL, dt: dt, time: time)
@@ -625,13 +654,13 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             light.runAction(.customAction(duration: 0.3) { n, t in n.light?.intensity = 45 + 380 * (1 - t / 0.3) })
             sound(.baffleHit)
             DispatchQueue.main.async { HapticManager.shared.baffleHit() }
-            score(100)
+            emit(.bumper)
         } else if name.hasPrefix("sling"), contact.collisionImpulse > 4.5 {
             let nx: Float = name == "slingL" ? 0.878 : -0.878
             ball.physicsBody?.applyForce(table.convertVector(SCNVector3(nx * 7, 0, -0.479 * 7), to: nil), asImpulse: true)
             other.removeAllActions()
             other.runAction(.sequence([.scale(to: 1.06, duration: 0.03), .scale(to: 1, duration: 0.1)]))
-            score(10)
+            emit(.sling)
             sound(.baffleHit)
             DispatchQueue.main.async { HapticManager.shared.baffleHit() }
         } else if name.hasPrefix("drop"), let k = Int(name.dropFirst(4)), !dropDown.contains(k) {
@@ -642,16 +671,16 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             DispatchQueue.main.async { HapticManager.shared.fruitLit() }
             if dropDown.count == 3 {
                 // 三块全倒：大奖 + 多球，两秒半后靶子重新立起来
-                score(5000, "JACKPOT +5000")
+                emit(.dropsComplete)
                 pendingMultiball = true
                 resetDropsAt = lastTime + 2.5
                 sound(.jackpot)
                 if logging { print("PB JACKPOT") }
             } else {
-                score(300, "+300")
+                emit(.drop)
             }
         } else if name == "target" {
-            score(500, "+500")
+            emit(.target)
             pyramidTop.removeAllActions()
             pyramidTop.runAction(.sequence([.moveBy(x: 0, y: 0.9, z: 0, duration: 0.18), .wait(duration: 0.5), .moveBy(x: 0, y: -0.9, z: 0, duration: 0.35)]))
             sound(.fruitLit)
@@ -660,37 +689,38 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     }
 }
 
-/// 样台的画面：全屏 3D + 左右半屏按住抬挡板（右半屏顺带发球）+ 右下角发射 + 左上角返回
+/// 新弹珠台的画面：全屏 3D + 左右半屏按住抬挡板（右半屏顺带发球）+ 右下角发射 + 顶上金币和得分
 struct RampTableProtoView: View {
     var onExit: () -> Void
-    @State private var table = RampTableScene()
-    @State private var points = 0
-    @State private var banner: String?
-    @State private var bannerID = 0
-    @State private var jackpotUntil = Date.distantPast
+    @StateObject private var game = RampTableGame()
+    @ObservedObject private var gameState = GameState.shared
 
     var body: some View {
         ZStack {
-            RampTableSceneView(table: table).ignoresSafeArea()
-            if jackpotUntil > Date() {
+            RampTableSceneView(table: game.scene).ignoresSafeArea()
+            if game.banner?.big == true {
                 Fireworks().blendMode(.plusLighter).allowsHitTesting(false).ignoresSafeArea()
             }
-            FlipperTouchView(table: table).ignoresSafeArea()
-            if let banner {
-                Text(verbatim: banner)
-                    .font(.system(size: banner.hasPrefix("JACKPOT") ? 40 : 28, weight: .black, design: .rounded))
+            FlipperTouchView(table: game.scene, onLaunch: { game.launchTapped() }).ignoresSafeArea()
+            if let banner = game.banner {
+                Text(verbatim: banner.text)
+                    .font(.system(size: banner.big ? 40 : 28, weight: .black, design: .rounded))
                     .foregroundStyle(LinearGradient(colors: [.white, ArtPalette.goldLight, ArtPalette.gold], startPoint: .top, endPoint: .bottom))
                     .shadow(color: .black, radius: 2).shadow(color: .orange, radius: 12)
-                    .id(bannerID)
+                    .id(banner.id)
                     .transition(.asymmetric(insertion: .scale(scale: 0.3).combined(with: .opacity), removal: .opacity))
                     .offset(y: -90)
                     .allowsHitTesting(false)
             }
             VStack {
-                HStack {
-                    LobbyBackButton { onExit() }
+                HStack(spacing: 8) {
+                    LobbyBackButton {
+                        game.settle()
+                        onExit()
+                    }
+                    CoinBalanceView(coins: gameState.availableCoins, height: 30, width: 130)
                     Spacer()
-                    Text(verbatim: "\(points)")
+                    Text(verbatim: "\(game.rules.score)")
                         .font(.system(size: 28, weight: .black, design: .monospaced))
                         .foregroundColor(ArtPalette.goldLight)
                         .shadow(color: .orange.opacity(0.8), radius: 6)
@@ -698,9 +728,22 @@ struct RampTableProtoView: View {
                 }
                 .padding(.horizontal, 14).padding(.top, 6)
                 Spacer()
-                HStack {
+                HStack(alignment: .bottom) {
+                    // 左下角：没币的提示，或者上一球换到的金币
+                    Group {
+                        if game.outOfCoins {
+                            Text("Not enough coins")
+                        } else if let win = game.lastWin, !game.rules.turnActive {
+                            Text(verbatim: "+\(win)  🪙")
+                        }
+                    }
+                    .font(.system(size: 18, weight: .black, design: .rounded))
+                    .foregroundColor(ArtPalette.goldLight)
+                    .shadow(color: .black, radius: 2)
+                    .padding(.leading, 18).padding(.bottom, 30)
+                    .allowsHitTesting(false)
                     Spacer()
-                    Button { table.launch() } label: {
+                    Button { game.launchTapped() } label: {
                         Text(verbatim: "LAUNCH")
                             .font(.system(size: 16, weight: .black, design: .rounded))
                             .foregroundColor(Color(red: 0.25, green: 0.1, blue: 0))
@@ -714,19 +757,9 @@ struct RampTableProtoView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .defersSystemGestures(on: .bottom)
-        .onAppear {
-            table.onScore = { n, label in
-                withAnimation(.easeOut(duration: 0.2)) { points += n }
-                guard let label else { return }
-                bannerID += 1
-                let mine = bannerID
-                withAnimation(.spring(response: 0.25, dampingFraction: 0.55)) { banner = label }
-                if label.hasPrefix("JACKPOT") { jackpotUntil = Date().addingTimeInterval(3) }
-                DispatchQueue.main.asyncAfter(deadline: .now() + (label.hasPrefix("JACKPOT") ? 2.2 : 0.9)) {
-                    if bannerID == mine { withAnimation(.easeOut(duration: 0.25)) { banner = nil } }
-                }
-            }
-        }
+        .animation(.spring(response: 0.25, dampingFraction: 0.55), value: game.banner)
+        .animation(.easeOut(duration: 0.2), value: game.rules.score)
+        .onDisappear { game.settle() }
     }
 }
 
@@ -734,25 +767,28 @@ struct RampTableProtoView: View {
 /// 左半屏 = 左挡板，右半屏 = 右挡板；右半屏按下时如果球在发射轨道里，顺带发球
 struct FlipperTouchView: UIViewRepresentable {
     let table: RampTableScene
+    var onLaunch: () -> Void
     func makeUIView(context: Context) -> TouchPad {
         let v = TouchPad()
         v.table = table
+        v.onLaunch = onLaunch
         v.isMultipleTouchEnabled = true
         v.isExclusiveTouch = false
         v.backgroundColor = .clear
         return v
     }
-    func updateUIView(_ uiView: TouchPad, context: Context) {}
+    func updateUIView(_ uiView: TouchPad, context: Context) { uiView.onLaunch = onLaunch }
 
     final class TouchPad: UIView {
         weak var table: RampTableScene?
+        var onLaunch: (() -> Void)?
         private var sides: [UITouch: Bool] = [:]
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             for t in touches {
                 let left = t.location(in: self).x < bounds.midX
                 sides[t] = left
                 table?.setFlipper(left: left, up: true)
-                if !left { table?.launch() }
+                if !left, table?.ballWaiting == true { onLaunch?() }
             }
         }
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { release(touches) }

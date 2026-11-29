@@ -32,6 +32,7 @@
 		551D53120C98B6BC03E2CEB4 /* PachinkoSimulator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F006C168AA7011D0B5B7BB8C /* PachinkoSimulator.swift */; };
 		60178DF6F82CA9C65E0BD365 /* SlotsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6E520CCE4903CFD956E323 /* SlotsTests.swift */; };
 		638284282E92AF2CFDB16C4C /* Festival.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E1DAFBFC2A86117243EE97 /* Festival.swift */; };
+		65FA3E4A25D0F235F756506D /* RampTableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15697BC7766D6A71816F308B /* RampTableTests.swift */; };
 		691A974BE570C6713AA79B47 /* PachinkoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D3EC9E71B808E5E0B73DA19 /* PachinkoTests.swift */; };
 		6A899AEB6DB1EC1EBA022400 /* PachinkoReelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D1A75F48750EC29CE2F60F8 /* PachinkoReelView.swift */; };
 		6C9D0B2EB8F3BC39C1FF27F4 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41D735EA0A518CF7003A359 /* GameCenter.swift */; };
@@ -46,6 +47,7 @@
 		8F0057FC905F3A2898D27996 /* RouletteWheel3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00070213C92112D1B11410E9 /* RouletteWheel3D.swift */; };
 		8F82E9270F4CF5D68C3589EC /* sfx_pk_nail_3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 55691F210487D05250F8F86D /* sfx_pk_nail_3.wav */; };
 		99560B1CF2D3B9A12B6244C8 /* PinballTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B58D87155C2F1917DBB3D8 /* PinballTests.swift */; };
+		9BF8197CDBE42168D3F594DD /* RampTableRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FD7975E7996C3B63111AD7C /* RampTableRules.swift */; };
 		A0A79905C9F9164917CCF72E /* sfx_pk_start.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1E437F0B110E73380F71621E /* sfx_pk_start.wav */; };
 		AB2D286DB00CADCF8543F1BC /* CaishenMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D249B1492E6A97B3A58EDDB /* CaishenMath.swift */; };
 		AD80C62908E864CA28E4919C /* sfx_pk_reach.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7FAF6779E27419A23B922DE4 /* sfx_pk_reach.wav */; };
@@ -149,12 +151,14 @@
 /* Begin PBXFileReference section */
 		00070213C92112D1B11410E9 /* RouletteWheel3D.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RouletteWheel3D.swift; sourceTree = "<group>"; };
 		060744781071BBA307B2EAF6 /* PinballView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PinballView.swift; sourceTree = "<group>"; };
+		15697BC7766D6A71816F308B /* RampTableTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RampTableTests.swift; sourceTree = "<group>"; };
 		1D84389FD89837773F507262 /* sfx_pk_count.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_pk_count.wav; sourceTree = "<group>"; };
 		1E437F0B110E73380F71621E /* sfx_pk_start.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_pk_start.wav; sourceTree = "<group>"; };
 		23D699E467F9447BF3A79663 /* ShareCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareCard.swift; sourceTree = "<group>"; };
 		259FCAFDED30AC92645ED110 /* SlotsGame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SlotsGame.swift; sourceTree = "<group>"; };
 		2C6E520CCE4903CFD956E323 /* SlotsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SlotsTests.swift; sourceTree = "<group>"; };
 		376343C1D9840D127C12A132 /* ReviewPromptTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReviewPromptTests.swift; sourceTree = "<group>"; };
+		3FD7975E7996C3B63111AD7C /* RampTableRules.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RampTableRules.swift; sourceTree = "<group>"; };
 		4D1A75F48750EC29CE2F60F8 /* PachinkoReelView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PachinkoReelView.swift; sourceTree = "<group>"; };
 		505DDA742C9B2F3F4C4B5E91 /* PachinkoGame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PachinkoGame.swift; sourceTree = "<group>"; };
 		52322E7485D2A68FB93F5E1D /* TimedGift.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TimedGift.swift; sourceTree = "<group>"; };
@@ -311,6 +315,7 @@
 				65DD2475C2F97A8ED49B02EA /* Pinball3DScene.swift */,
 				060744781071BBA307B2EAF6 /* PinballView.swift */,
 				DCF0496E3C6F9211B73D0B16 /* RampTableProto.swift */,
+				3FD7975E7996C3B63111AD7C /* RampTableRules.swift */,
 			);
 			name = Pinball;
 			path = Pinball;
@@ -355,6 +360,7 @@
 				58FE18A1DB092C83A3CF8598 /* CaishenTests.swift */,
 				5D805E51F237EEAFDD2550FD /* TimedGiftTests.swift */,
 				376343C1D9840D127C12A132 /* ReviewPromptTests.swift */,
+				15697BC7766D6A71816F308B /* RampTableTests.swift */,
 			);
 			path = CoinBounceTests;
 			sourceTree = "<group>";
@@ -681,6 +687,7 @@
 				4754EED802BDF247D43EFAE4 /* CaishenTests.swift in Sources */,
 				D31AA95522B3B57CBC694942 /* TimedGiftTests.swift in Sources */,
 				B2CD1DD86E4E5666B31C65F9 /* ReviewPromptTests.swift in Sources */,
+				65FA3E4A25D0F235F756506D /* RampTableTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -753,6 +760,7 @@
 				6C9D0B2EB8F3BC39C1FF27F4 /* GameCenter.swift in Sources */,
 				638284282E92AF2CFDB16C4C /* Festival.swift in Sources */,
 				F39B348E4089D7748238A3F5 /* RampTableProto.swift in Sources */,
+				9BF8197CDBE42168D3F594DD /* RampTableRules.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
