@@ -294,7 +294,7 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
     private func withCoins<T>(_ body: (inout [SCNNode]) -> T) -> T { coinLock.lock(); defer { coinLock.unlock() }; return body(&_coins) }
     /// 等待在渲染线程生成的下落金币（主线程投币时放进来）
     private var pendingSpawns: [(CGPoint, CGVector, Bool, Bool)] = []
-    private var pendingTower: (count: Int, figure: String?)?
+    private var pendingTower: (layers: Int, figure: String?)?
     /// 塔顶的玩偶（一次只有一个）
     private var prize: SCNNode?
     var hasPrize: Bool { prize != nil }
@@ -1058,18 +1058,17 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         spawnLock.unlock()
     }
 
-    /// v14 大奖币塔（hj 12-01 定稿）：不从上面落，直接出现在币堆上。三层的方塔——底层 3×3 摞、中层 2×2 摞、顶层 1 摞，每摞 5 枚，
-    /// 一共 70 枚奖励金币（塔顶的玩偶 hj 12-01 说不要，figure 传 nil）。之后全靠推板一点点推：变形、倒、掉，和真的推币机一样。
+    /// v14 大奖币塔（hj 12-01 定稿）：不从上面落，直接出现在币堆上。6–9 层的金字塔——底下 3×3、中间 2×2、顶上 1 枚（各叠几层见
+    /// GameConstants.towerTierHeights），塔顶站一个玩偶（财神 / 孙悟空 / 雅典娜的立牌）。之后全靠推板一点点推：变形、倒、掉，和真的推币机一样。
     /// 主线程调用时先记下，下一帧在渲染线程生成
-    func spawnCoinTower(count: Int, figure: String?) {
+    func spawnCoinTower(layers: Int, figure: String?) {
         spawnLock.lock()
-        pendingTower = (max(0, count), figure)
+        pendingTower = (max(0, layers), figure)
         spawnLock.unlock()
     }
 
-    static let towerLayersPerTier = 5
-    /// 币塔每一枚的位置（从下往上）。每摞之间留一点缝，上一层的每一摞正好压在下一层四摞的交点上
-    static func towerPositions(count: Int, radius: Float, thickness: Float, base: SCNVector3) -> [SCNVector3] {
+    /// 币塔每一枚的位置（从下往上）。同一层的金币之间留一点缝，上一段的每一枚正好压在下一段四枚的交点上
+    static func towerPositions(layers: Int, radius: Float, thickness: Float, base: SCNVector3) -> [SCNVector3] {
         let d = radius * 2.04
         let tiers: [[(Float, Float)]] = [
             [-1, 0, 1].flatMap { ix in [-1, 0, 1].map { iz in (Float(ix) * d, Float(iz) * d) } },
@@ -1078,9 +1077,9 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         ]
         var out: [SCNVector3] = []
         var layer = 0
-        for tier in tiers {
-            for _ in 0..<towerLayersPerTier {
-                for (x, z) in tier where out.count < count {
+        for (tier, height) in zip(tiers, GameConstants.towerTierHeights(layers: layers)) {
+            for _ in 0..<height {
+                for (x, z) in tier {
                     out.append(SCNVector3(base.x + x, base.y + thickness / 2 + Float(layer) * (thickness + 0.003), base.z + z))
                 }
                 layer += 1
@@ -1088,10 +1087,8 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         }
         return out
     }
-    /// 一整座塔要多少枚
-    static let towerCoinCount = (9 + 4 + 1) * towerLayersPerTier
 
-    private func makeCoinTower(count: Int, figure: String?) {
+    private func makeCoinTower(layers: Int, figure: String?) {
         let g = geo, c = config
         // 立在推板伸到最前时的前脸再往前一点：推板每推一次，塔往前挪一点
         let cz = g.pusherFrontExtendedZ + c.coinRadius * 3.4
@@ -1103,7 +1100,7 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
             if abs(p.x) < reach, abs(p.z - cz) < reach { top = max(top, p.y + c.coinThickness / 2) }
         }
         let base = SCNVector3(0, top + 0.01, cz)
-        let ps = Self.towerPositions(count: count, radius: c.coinRadius, thickness: c.coinThickness, base: base)
+        let ps = Self.towerPositions(layers: layers, radius: c.coinRadius, thickness: c.coinThickness, base: base)
         for p in ps {
             guard let node = addCoin(at: p) else { continue }
             node.eulerAngles = SCNVector3Zero
@@ -1343,7 +1340,7 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         let tower = pendingTower
         pendingTower = nil
         spawnLock.unlock()
-        if let tower, tower.count > 0 { makeCoinTower(count: tower.count, figure: tower.figure) }
+        if let tower, tower.layers > 0 { makeCoinTower(layers: tower.layers, figure: tower.figure) }
         checkPrize()
         for (s, v, special, reward) in spawns { makeFallingCoin(atScreen: s, screenVelocity: v, special: special, reward: reward) }
         updateBonusGate()

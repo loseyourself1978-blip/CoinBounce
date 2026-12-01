@@ -786,33 +786,47 @@ class GameState: ObservableObject {
         pendingRewardDrops += total
     }
 
-    /// 3D 推币机接上后由它生成币塔（参数：几枚金币、塔顶是第几个玩偶，nil = 不放玩偶）
+    /// 3D 推币机接上后由它生成币塔（参数：几层、塔顶是第几个玩偶，nil = 不放玩偶）
     var onRewardTower: ((Int, Int?) -> Void)?
+    /// 刚摆出来的塔有几层（画面上打「N 层金币塔！」用，两秒多以后清掉）
+    @Published private(set) var towerAnnouncement: Int?
     /// 塔顶玩偶身上押着的奖金：玩偶还在台面上时先扣着，掉下去那一刻全部变成金币雨落下来（不管从前沿还是侧面掉，一枚不少）。
     /// 存在 UserDefaults 里：玩偶还在台面上时退出游戏，下次进来直接还回来
     private(set) var prizeHeld: Int {
         get { UserDefaults.standard.integer(forKey: "pusher.prizeHeld") }
         set { UserDefaults.standard.set(newValue, forKey: "pusher.prizeHeld") }
     }
-    /// 从排队的奖励金币里拿出一座塔（towerCoinCount 枚）和玩偶押的那一份，一次摆到台面上。
+    /// 从排队的奖励金币里拿出一座 6–9 层的塔和玩偶押的那一份，一次摆到台面上。返回塔的层数（0 = 没放）。
     /// 没接 3D 场景、排队的不够、台面已经挤了，都不放（还是一枚一枚落）。上一个玩偶还没掉下去时只放塔、不放新玩偶
     @discardableResult
     func releaseRewardTower() -> Int {
         guard let onRewardTower, !dropCrowded else { return 0 }
-        let coins = GameConstants.jackpotTowerCoins
-        // hj 12-01 更正：塔顶不放玩偶（那句是打错的）。开关留着，以后有真的 3D 玩偶模型再说
-        let withPrize = GameConstants.jackpotTowerHasFigurine && prizeHeld == 0 && pendingRewardDrops >= coins + GameConstants.jackpotPrizeCoins
+        let layers = GameConstants.towerLayers(roll: randomUnit())
+        let coins = GameConstants.towerCoins(layers: layers)
         guard pendingRewardDrops >= coins else { return 0 }
+        let withPrize = GameConstants.jackpotTowerHasFigurine && prizeHeld == 0 && pendingRewardDrops >= coins + GameConstants.jackpotPrizeCoins
         pendingRewardDrops -= coins
         rewardDropsReleased += coins
         if withPrize {
             pendingRewardDrops -= GameConstants.jackpotPrizeCoins
             prizeHeld = GameConstants.jackpotPrizeCoins
         }
-        onRewardTower(coins, withPrize ? (ultimateJackpotCount + 2) % 3 : nil)
+        onRewardTower(layers, withPrize ? (ultimateJackpotCount + 2) % 3 : nil)
+        towerAnnouncement = layers
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { [weak self] in self?.towerAnnouncement = nil }
         HapticManager.shared.jackpot()
         AudioManager.shared.play(.winBig)
-        return coins
+        AudioManager.shared.play(.cheer)
+        return layers
+    }
+
+    /// 正在选卡（整屏压暗）时先不摆塔，等选完再摆，不然「N 层金币塔」那行字会被选卡画面盖住。最多等 30 秒
+    private func releaseRewardTowerWhenClear(tries: Int = 30) {
+        if showCardSelection, tries > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.releaseRewardTowerWhenClear(tries: tries - 1) }
+            return
+        }
+        releaseRewardTower()
     }
 
     /// 玩偶掉下台面（或者上次退出时它还在台面上）：押着的奖金全部排队落下
@@ -1073,7 +1087,7 @@ class GameState: ObservableObject {
         jackpotPool = GameConstants.jackpotSeed
         payReward(pay, source: .jackpot)
         // v14 币塔：庆祝画面一收，奖金里的一部分码成一座塔整座砸下来（其余照旧一枚一枚落）
-        DispatchQueue.main.asyncAfter(deadline: .now() + GameConstants.jackpotTowerDelay) { [weak self] in self?.releaseRewardTower() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + GameConstants.jackpotTowerDelay) { [weak self] in self?.releaseRewardTowerWhenClear() }
         // 金额由 JACKPOT 爆炸画面显示（v11.7 去掉重复的飘字，两行 JACKPOT 叠在一起看不清）
         celebrate(jackpot: true)
         spawnParticles(count: 200, x: layout.slotMachine.midX, y: layout.slotMachine.midY, colors: [.yellow, Color(red: 1.0, green: 0.84, blue: 0.0), .pink, .white])

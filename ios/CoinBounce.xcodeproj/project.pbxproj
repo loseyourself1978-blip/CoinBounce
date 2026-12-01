@@ -43,6 +43,7 @@
 		84D24F6E668F2F6F9E6EEE87 /* SlotsGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259FCAFDED30AC92645ED110 /* SlotsGame.swift */; };
 		85DDBB635E9A641A32140D6C /* CaishenGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9FBF4D8D96DEE0AFC059038 /* CaishenGame.swift */; };
 		87AA804587217EFE94073D26 /* PachinkoConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = E30FB1E61D1F7A429D4B536B /* PachinkoConstants.swift */; };
+		890DD12E452D2E48F1992533 /* PiggyBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = B61038316FDF4224E4B80FC5 /* PiggyBank.swift */; };
 		8CFAB628C4309A6D70DD4C96 /* PinballGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A80A0461A30A3992F5749FF /* PinballGame.swift */; };
 		8F0057FC905F3A2898D27996 /* RouletteWheel3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00070213C92112D1B11410E9 /* RouletteWheel3D.swift */; };
 		8F82E9270F4CF5D68C3589EC /* sfx_pk_nail_3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 55691F210487D05250F8F86D /* sfx_pk_nail_3.wav */; };
@@ -193,6 +194,7 @@
 		B1A1E1E62C00000100000003 /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
 		B1A1E1F02C00000100000008 /* CoinPusherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinPusherView.swift; sourceTree = "<group>"; };
 		B1A1E1F22C00000100000009 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B61038316FDF4224E4B80FC5 /* PiggyBank.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PiggyBank.swift; sourceTree = "<group>"; };
 		B9B58D87155C2F1917DBB3D8 /* PinballTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PinballTests.swift; sourceTree = "<group>"; };
 		C010872C092B094220E8C0C7 /* sfx_bed_drop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_bed_drop.wav; sourceTree = "<group>"; };
 		C013055A43B134AF24AA5599 /* sfx_jackpot.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_jackpot.wav; sourceTree = "<group>"; };
@@ -513,6 +515,7 @@
 				C183E40460A162E1121333A9 /* LobbyView.swift */,
 				F3BBB9B6AC43CC167DDC3A46 /* Lobby3DScene.swift */,
 				52322E7485D2A68FB93F5E1D /* TimedGift.swift */,
+				B61038316FDF4224E4B80FC5 /* PiggyBank.swift */,
 			);
 			path = Lobby;
 			sourceTree = "<group>";
@@ -761,6 +764,7 @@
 				638284282E92AF2CFDB16C4C /* Festival.swift in Sources */,
 				F39B348E4089D7748238A3F5 /* RampTableProto.swift in Sources */,
 				9BF8197CDBE42168D3F594DD /* RampTableRules.swift in Sources */,
+				890DD12E452D2E48F1992533 /* PiggyBank.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

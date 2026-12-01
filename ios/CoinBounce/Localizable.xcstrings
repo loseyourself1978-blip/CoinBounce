@@ -6030,6 +6030,167 @@
           }
         }
       }
+    },
+    "%lld-TIER COIN TOWER!": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 层金币塔！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 層金幣塔！"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 段コインタワー！"
+          }
+        }
+      }
+    },
+    "BREAK +%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "砸开 +%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "砸開 +%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "割る +%lld"
+          }
+        }
+      }
+    },
+    "Piggy bank": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存钱罐"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存錢罐"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貯金箱"
+          }
+        }
+      }
+    },
+    "You broke the piggy bank: %lld coins!": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存钱罐砸开啦：%lld 枚金币！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存錢罐砸開啦：%lld 枚金幣！"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貯金箱を割ったよ：メダル %lld 枚！"
+          }
+        }
+      }
+    },
+    "The piggy bank saves 5%% of every coin you play. It holds %lld now. Break it once a day when it has %lld or more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你每花一枚金币，存钱罐就存下 5%%。现在有 %lld 枚。存到 %lld 枚以上，每天可以砸一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你每花一枚金幣，存錢罐就存下 5%%。現在有 %lld 枚。存到 %lld 枚以上，每天可以砸一次。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使ったメダルの 5%% が貯金箱にたまるよ。いまは %lld 枚。%lld 枚以上で 1 日 1 回割れるよ。"
+          }
+        }
+      }
+    },
+    "You already broke the piggy bank today. It holds %lld now. Come back tomorrow!": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天已经砸过存钱罐了。现在又存了 %lld 枚，明天再来！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天已經砸過存錢罐了。現在又存了 %lld 枚，明天再來！"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日はもう貯金箱を割ったよ。いまは %lld 枚。また明日ね！"
+          }
+        }
+      }
+    },
+    "Piggy bank: 5% of the coins you play are saved, up to 200. Break it once a day in the lobby when it holds 20 or more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存钱罐：你花掉的金币有 5% 会存进去，最多存 200 枚。存到 20 枚以上，每天可以在大厅砸开一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存錢罐：你花掉的金幣有 5% 會存進去，最多存 200 枚。存到 20 枚以上，每天可以在大廳砸開一次。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貯金箱：使ったメダルの 5% がたまります（最大 200 枚）。20 枚以上たまると、ロビーで 1 日 1 回割れます。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

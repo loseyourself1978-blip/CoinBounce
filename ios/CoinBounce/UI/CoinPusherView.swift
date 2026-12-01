@@ -251,6 +251,14 @@ struct CoinPusherView: View {
                     .allowsHitTesting(false)
 
                 // 奖励/庆祝层
+                // v14：金币塔摆出来的那一下，像大奖一样打出「N 层金币塔！」
+                if let layers = gameState.towerAnnouncement {
+                    TowerAnnouncement(layers: layers)
+                        .frame(width: sw, height: sh)
+                        .transition(.scale(scale: 0.4).combined(with: .opacity))
+                        .zIndex(40)
+                        .allowsHitTesting(false)
+                }
                 if gameState.showJackpotExplosion {
                     JackpotCelebrationView(amount: gameState.jackpotExplosionAmount)
                         .frame(width: sw, height: sh)
@@ -300,6 +308,7 @@ struct CoinPusherView: View {
             }
             .frame(width: sw, height: sh)
             .animation(.easeOut(duration: 0.25), value: gameState.showJackpotExplosion)
+            .animation(.spring(response: 0.3, dampingFraction: 0.55), value: gameState.towerAnnouncement)
             .animation(.spring(response: 0.35, dampingFraction: 0.7), value: jackpotShare)
             // v13.7：JACKPOT 演出里数字滚完后截图；演出结束后亮 8 秒「分享」按钮（只对 100 枚以上的大奖）
             .onChange(of: gameState.showJackpotExplosion) { on in
@@ -347,8 +356,8 @@ struct CoinPusherView: View {
                 gameState.onRewardDrop = { [pusher3D] coin in
                     pusher3D.spawnFallingCoin(atScreen: CGPoint(x: coin.x, y: coin.y), screenVelocity: CGVector(dx: coin.vx, dy: coin.vy), reward: true)
                 }
-                gameState.onRewardTower = { [pusher3D] n, figure in
-                    pusher3D.spawnCoinTower(count: n, figure: figure.map { ["CaishenIdle", "WukongIdle", "AthenaIdle"][$0 % 3] })
+                gameState.onRewardTower = { [pusher3D] layers, figure in
+                    pusher3D.spawnCoinTower(layers: layers, figure: figure.map { ["CaishenIdle", "WukongIdle", "AthenaIdle"][$0 % 3] })
                 }
                 pusher3D.onPrizeDropped = { _ in gameState.prizeDropped() }
                 // 上次退出时玩偶还在台面上：押着的奖金现在还回来
@@ -2143,4 +2152,38 @@ struct BunnyCelebrationView: View {
     }
     private var rotation: Double { beat && celebration.pose == .clap ? (celebration.fromLeft ? 3 : -3) : 0 }
     private var scale: CGFloat { beat && celebration.pose == .cheer ? 1.04 : 1 }
+}
+
+
+/// 「N 层金币塔！」：金色大字加一圈光，摆在画面中间偏上
+struct TowerAnnouncement: View {
+    let layers: Int
+    @State private var pulse = false
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                Ellipse()
+                    .fill(RadialGradient(colors: [ArtPalette.gold.opacity(0.55), .clear], center: .center, startRadius: 4, endRadius: geo.size.width * 0.5))
+                    .frame(width: geo.size.width * 0.95, height: 170)
+                    .scaleEffect(pulse ? 1.08 : 0.94)
+                VStack(spacing: 0) {
+                    Text(verbatim: "\(layers)")
+                        .font(.system(size: 76, weight: .black, design: .rounded))
+                        .foregroundStyle(LinearGradient(colors: [.white, ArtPalette.goldLight, ArtPalette.gold], startPoint: .top, endPoint: .bottom))
+                        .shadow(color: ArtPalette.outline, radius: 0, x: 3, y: 3)
+                        .shadow(color: .orange, radius: 16)
+                    Text("\(layers)-TIER COIN TOWER!")
+                        .font(.system(size: 30, weight: .black, design: .rounded))
+                        .foregroundStyle(LinearGradient(colors: [.white, ArtPalette.goldLight, ArtPalette.gold], startPoint: .top, endPoint: .bottom))
+                        .shadow(color: ArtPalette.outline, radius: 0, x: 2, y: 2)
+                        .shadow(color: .orange, radius: 10)
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                        .padding(.horizontal, 16)
+                }
+            }
+            .position(x: geo.size.width / 2, y: geo.size.height * 0.42)
+        }
+        .onAppear { withAnimation(.easeInOut(duration: 0.4).repeatForever(autoreverses: true)) { pulse = true } }
+    }
 }
