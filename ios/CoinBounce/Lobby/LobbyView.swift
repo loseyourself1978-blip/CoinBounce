@@ -101,9 +101,14 @@ struct LobbyView: View {
                         }
                         Spacer(minLength: 0)
                         // v13 定时送币：每 4 小时领一次（两边都站人的时候放中间）
-                        TimedGiftButton { say(String(localized: "A little gift for you. Come back in 4 hours for more!"), pose: .blowKiss) }
-                            .padding(.trailing, pair ? 0 : 14)
-                            .padding(.bottom, 10)
+                        HStack(alignment: .bottom, spacing: 2) {
+                            // v14 存钱罐：花掉的金币存 5%，每天砸一次
+                            PiggyBankButton(onBreak: { n in say(String(localized: "You broke the piggy bank: \(n) coins!"), pose: .cheer) },
+                                            onPeek: { piggyHint() })
+                            TimedGiftButton { say(String(localized: "A little gift for you. Come back in 4 hours for more!"), pose: .blowKiss) }
+                        }
+                        .padding(.trailing, pair ? 0 : 14)
+                        .padding(.bottom, 10)
                         if pair {
                             Spacer(minLength: 0)
                             BunnyHostess(line: BunnyLine(text: "", pose: .blowKiss), height: bunnyH, showBubble: false, groundShadow: true)
@@ -291,6 +296,15 @@ struct LobbyView: View {
         }
     }
     private func say(_ text: String, pose: BunnyPose) { line = BunnyLine(text: text, pose: pose) }
+    /// 存钱罐还不能砸的时候点了它：兔女郎讲规则，或者说今天砸过了
+    private func piggyHint() {
+        let bank = PiggyBank.shared
+        if bank.brokenToday() {
+            say(String(localized: "You already broke the piggy bank today. It holds \(bank.coins) now. Come back tomorrow!"), pose: .blowKiss)
+        } else {
+            say(String(localized: "The piggy bank saves 5% of every coin you play. It holds \(bank.coins) now. Break it once a day when it has \(PiggyBank.minBreakCoins) or more."), pose: .idle)
+        }
+    }
 }
 
 // MARK: - 背景：深红墙、金色壁灯光晕、菱形地毯

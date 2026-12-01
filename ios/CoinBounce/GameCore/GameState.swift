@@ -367,11 +367,19 @@ class GameState: ObservableObject {
     /// 看广告的 +50：推币机里变成金币从顶部落下；大厅和轮盘里（没有台面可落）直接入账
     var creditAdRewardDirectly = false
 
+    /// v14 存钱罐：花出去的每一枚按比例存一点（测试里不存，免得改动本机的存钱罐）
+    private static let underTest = NSClassFromString("XCTestCase") != nil
+    private func savePiggy(_ spent: Int) {
+        guard !Self.underTest else { return }
+        PiggyBank.shared.add(spent: spent)
+    }
+
     /// 轮盘下注：扣金币（不够时不扣）
     @discardableResult
     func spendCoins(_ amount: Int) -> Bool {
         guard amount > 0, availableCoins >= amount else { return false }
         availableCoins -= amount
+        savePiggy(amount)
         return true
     }
 
@@ -539,6 +547,7 @@ class GameState: ObservableObject {
     func dropCoin(atX explicitX: CGFloat? = nil) {
         guard canDropCoin else { return }
         availableCoins -= 1
+        savePiggy(1)
         econSpent += 1
         jackpotPool += GameConstants.jackpotContribution
         hasDroppedFirstCoin = true

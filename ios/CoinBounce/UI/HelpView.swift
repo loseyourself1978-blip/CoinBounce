@@ -19,6 +19,7 @@ struct HelpView: View {
                     row("crown.fill", "Coins crossing the battle make the King hit the BOSS. Knock it out to free the Queen, and 50 coins fall from the top. Tap the battle to skip the celebration.")
                     row("arrow.down.to.line", "Every prize falls from the top as real coins. They are yours once they drop off the front edge.")
                     row("sparkles", "Glowing coins are special: each one pushed off pays 2 coins.")
+                    row("banknote.fill", "Piggy bank: 5% of the coins you play are saved, up to 200. Break it once a day in the lobby when it holds 20 or more.")
                     row("play.rectangle.fill", "Tap ▶ +50 at the top to watch a short ad for 50 coins, once every 90 seconds, up to 10 times a day.")
                 }
                 Section("Slots") {

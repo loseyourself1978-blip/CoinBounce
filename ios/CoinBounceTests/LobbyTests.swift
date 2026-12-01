@@ -126,7 +126,7 @@ final class LobbyTests: XCTestCase {
         var seen = Set<String>(), poses = Set<BunnyPose>()
         var seed = 0.0
         for _ in 0..<60 {
-            let line = BunnyScript.greeting(random: { seed += 0.137; return seed.truncatingRemainder(dividingBy: 1) })
+            let line = BunnyScript.greeting(random: { seed += 0.137; return seed.truncatingRemainder(dividingBy: 1) }, festival: .none)   // 节日问候另算，不然 12 月跑这个测试句数对不上
             seen.insert(line.text); poses.insert(line.pose)
             XCTAssertFalse(line.text.isEmpty)
         }
@@ -135,7 +135,7 @@ final class LobbyTests: XCTestCase {
         var s2 = 0.0
         var dynamic = Set<String>()
         for _ in 0..<120 {
-            let l = BunnyScript.greeting(random: { s2 += 0.137; return s2.truncatingRemainder(dividingBy: 1) }, jackpot: 1234, giftReady: true, rouletteOpen: false)
+            let l = BunnyScript.greeting(random: { s2 += 0.137; return s2.truncatingRemainder(dividingBy: 1) }, jackpot: 1234, giftReady: true, rouletteOpen: false, festival: .none)
             XCTAssertNotEqual(l.text, BunnyScript.rouletteLine)
             dynamic.insert(l.text)
         }
