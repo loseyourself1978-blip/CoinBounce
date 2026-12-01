@@ -294,7 +294,12 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
     private func withCoins<T>(_ body: (inout [SCNNode]) -> T) -> T { coinLock.lock(); defer { coinLock.unlock() }; return body(&_coins) }
     /// 等待在渲染线程生成的下落金币（主线程投币时放进来）
     private var pendingSpawns: [(CGPoint, CGVector, Bool, Bool)] = []
-    private var pendingTower = 0
+    private var pendingTower: (count: Int, figure: String?)?
+    /// 塔顶的玩偶（一次只有一个）
+    private var prize: SCNNode?
+    var hasPrize: Bool { prize != nil }
+    /// 玩偶掉下台面了（主线程回调；true = 从前沿掉进接币槽）
+    var onPrizeDropped: ((Bool) -> Void)?
     private let coinGeometry: SCNCylinder
     /// v13.5 金币的其他深浅档（和 coinGeometry 同尺寸，见 coinShades）
     private var shadeGeometries: [SCNCylinder] = []
@@ -1053,35 +1058,123 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         spawnLock.unlock()
     }
 
-    /// v14 大奖币塔（12-01，调研里「整座塔塌下来」的爽点）：count 枚奖励金币码成靠在一起的三摞，从台面上方整座落下，砸在币堆上垮开。
+    /// v14 大奖币塔（hj 12-01 定稿）：不从上面落，直接出现在币堆上。三层的方塔——底层 3×3 摞、中层 2×2 摞、顶层 1 摞，每摞 5 枚，
+    /// 一共 70 枚奖励金币；塔顶站一个玩偶（财神 / 孙悟空 / 雅典娜的立牌）。之后全靠推板一点点推：变形、倒、掉，和真的推币机一样。
     /// 主线程调用时先记下，下一帧在渲染线程生成
-    func spawnCoinTower(count: Int) {
+    func spawnCoinTower(count: Int, figure: String?) {
         spawnLock.lock()
-        pendingTower += max(0, count)
+        pendingTower = (max(0, count), figure)
         spawnLock.unlock()
     }
 
-    /// 币塔每一枚的位置：三摞靠在一起（品字形），立在推板前沿和台面前沿正中间，最下面一层离台面 dropHeight
-    static func towerPositions(count: Int, radius: Float, thickness: Float, centerZ: Float, dropHeight: Float) -> [SCNVector3] {
-        let r = radius * 1.04
-        let spots: [(Float, Float)] = [(-r, r * 0.58), (r, r * 0.58), (0, -r * 1.15)]
-        return (0..<max(0, count)).map { i in
-            let layer = i / 3, s = spots[i % 3]
-            return SCNVector3(s.0, dropHeight + thickness / 2 + Float(layer) * (thickness + 0.004), centerZ + s.1)
+    static let towerLayersPerTier = 5
+    /// 币塔每一枚的位置（从下往上）。每摞之间留一点缝，上一层的每一摞正好压在下一层四摞的交点上
+    static func towerPositions(count: Int, radius: Float, thickness: Float, base: SCNVector3) -> [SCNVector3] {
+        let d = radius * 2.04
+        let tiers: [[(Float, Float)]] = [
+            [-1, 0, 1].flatMap { ix in [-1, 0, 1].map { iz in (Float(ix) * d, Float(iz) * d) } },
+            [-0.5, 0.5].flatMap { ix in [-0.5, 0.5].map { iz in (Float(ix) * d, Float(iz) * d) } },
+            [(0, 0)],
+        ]
+        var out: [SCNVector3] = []
+        var layer = 0
+        for tier in tiers {
+            for _ in 0..<towerLayersPerTier {
+                for (x, z) in tier where out.count < count {
+                    out.append(SCNVector3(base.x + x, base.y + thickness / 2 + Float(layer) * (thickness + 0.003), base.z + z))
+                }
+                layer += 1
+            }
         }
+        return out
     }
+    /// 一整座塔要多少枚
+    static let towerCoinCount = (9 + 4 + 1) * towerLayersPerTier
 
-    private func makeCoinTower(count: Int) {
+    private func makeCoinTower(count: Int, figure: String?) {
         let g = geo, c = config
-        let z = (max(g.pusherFrontExtendedZ, pusherFrontZ) + g.lipZ) / 2
-        for p in Self.towerPositions(count: count, radius: c.coinRadius, thickness: c.coinThickness, centerZ: z, dropHeight: c.coinRadius * 4.5) {
+        // 立在推板伸到最前时的前脸再往前一点：推板每推一次，塔往前挪一点
+        let cz = g.pusherFrontExtendedZ + c.coinRadius * 3.4
+        // 脚下那片币堆的最高点
+        let reach = c.coinRadius * 3.3
+        var top: Float = 0
+        for n in coins {
+            let p = n.presentation.position
+            if abs(p.x) < reach, abs(p.z - cz) < reach { top = max(top, p.y + c.coinThickness / 2) }
+        }
+        let base = SCNVector3(0, top + 0.01, cz)
+        let ps = Self.towerPositions(count: count, radius: c.coinRadius, thickness: c.coinThickness, base: base)
+        for p in ps {
             guard let node = addCoin(at: p) else { continue }
             node.eulerAngles = SCNVector3Zero
             node.physicsBody?.resetTransform()
-            node.physicsBody?.allowsResting = false
             if let track = tracks[ObjectIdentifier(node)] { track.isReward = true }
             rewardSpawned += 1
         }
+        let topY = (ps.last?.y ?? base.y) + c.coinThickness / 2
+        if let figure, prize == nil { makePrize(image: figure, at: SCNVector3(0, topY, cz)) }
+        // 出现的那一下：一团金光
+        let flash = SCNNode()
+        flash.light = SCNLight()
+        flash.light!.type = .omni
+        flash.light!.color = UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1)
+        flash.light!.intensity = 0
+        flash.position = SCNVector3(0, topY + 1.2, cz + 1)
+        scene.rootNode.addChildNode(flash)
+        flash.runAction(.sequence([.customAction(duration: 0.7) { n, t in n.light?.intensity = 2600 * (1 - t / 0.7) }, .removeFromParentNode()]))
+    }
+
+    /// 塔顶的玩偶：金色圆台座（参加物理）+ 一张永远正对镜头的角色立牌
+    private func makePrize(image: String, at p: SCNVector3) {
+        let r = config.coinRadius
+        let node = SCNNode()
+        let baseG = SCNCylinder(radius: CGFloat(r * 0.85), height: CGFloat(r * 0.5))
+        let gold = SCNMaterial()
+        gold.lightingModel = .physicallyBased
+        gold.diffuse.contents = UIColor(red: 1, green: 0.78, blue: 0.28, alpha: 1)
+        gold.metalness.contents = 1.0
+        gold.roughness.contents = 0.25
+        baseG.firstMaterial = gold
+        let pedestal = SCNNode(geometry: baseG)
+        pedestal.categoryBitMask = 1 | PusherScene3D.coinLightMask
+        pedestal.castsShadow = true
+        node.addChildNode(pedestal)
+        if let img = UIImage(named: image), img.size.height > 0 {
+            let h = CGFloat(r * 4.4), w = h * img.size.width / img.size.height
+            let m = SCNMaterial()
+            m.lightingModel = .constant
+            m.diffuse.contents = img
+            m.isDoubleSided = true
+            m.blendMode = .alpha
+            let card = SCNNode(geometry: SCNPlane(width: w, height: h))
+            card.geometry!.firstMaterial = m
+            card.position = SCNVector3(0, r * 0.25 + Float(h) / 2, 0)
+            card.constraints = [SCNBillboardConstraint()]
+            node.addChildNode(card)
+        }
+        node.position = SCNVector3(p.x, p.y + r * 0.25, p.z)
+        let body = SCNPhysicsBody(type: .dynamic, shape: SCNPhysicsShape(geometry: baseG, options: nil))
+        body.mass = 0.12
+        body.friction = 0.6
+        body.restitution = 0.05
+        body.damping = 0.2
+        body.angularDamping = 0.5
+        body.categoryBitMask = PusherScene3D.catCoin
+        body.collisionBitMask = PusherScene3D.catMachine | PusherScene3D.catCoin
+        node.physicsBody = body
+        scene.rootNode.addChildNode(node)
+        prize = node
+    }
+
+    /// 每帧看一眼玩偶掉下去没有
+    private func checkPrize() {
+        guard let node = prize else { return }
+        let p = node.presentation.position
+        guard p.y < PusherScene3D.removeBelowY else { return }
+        let inTray = p.z > geo.lipZ - 0.2
+        node.removeFromParentNode()
+        prize = nil
+        DispatchQueue.main.async { [weak self] in self?.onPrizeDropped?(inTray) }
     }
 
     @discardableResult
@@ -1248,9 +1341,10 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         // 生成出来的金币马上算进下落中（下面 makeFallingCoin 之后、下一次物理回调之前，限流不会少算）
         fallingPublished += spawns.count
         let tower = pendingTower
-        pendingTower = 0
+        pendingTower = nil
         spawnLock.unlock()
-        if tower > 0 { makeCoinTower(count: tower) }
+        if let tower, tower.count > 0 { makeCoinTower(count: tower.count, figure: tower.figure) }
+        checkPrize()
         for (s, v, special, reward) in spawns { makeFallingCoin(atScreen: s, screenVelocity: v, special: special, reward: reward) }
         updateBonusGate()
         if logsPhysicsStats {

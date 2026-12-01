@@ -347,7 +347,12 @@ struct CoinPusherView: View {
                 gameState.onRewardDrop = { [pusher3D] coin in
                     pusher3D.spawnFallingCoin(atScreen: CGPoint(x: coin.x, y: coin.y), screenVelocity: CGVector(dx: coin.vx, dy: coin.vy), reward: true)
                 }
-                gameState.onRewardTower = { [pusher3D] n in pusher3D.spawnCoinTower(count: n) }
+                gameState.onRewardTower = { [pusher3D] n, figure in
+                    pusher3D.spawnCoinTower(count: n, figure: figure.map { ["CaishenIdle", "WukongIdle", "AthenaIdle"][$0 % 3] })
+                }
+                pusher3D.onPrizeDropped = { _ in gameState.prizeDropped() }
+                // 上次退出时玩偶还在台面上：押着的奖金现在还回来
+                if !pusher3D.hasPrize { gameState.prizeDropped() }
                 gameState.onPauseChanged = { [pusher3D] paused in pusher3D.setPaused(paused) }
                 gameState.fallingCountProvider = { [pusher3D] in pusher3D.fallingCount }
                 gameState.tableCountProvider = { [pusher3D] in pusher3D.tableCount }

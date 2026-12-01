@@ -786,20 +786,43 @@ class GameState: ObservableObject {
         pendingRewardDrops += total
     }
 
-    /// 3D 推币机接上后由它生成币塔（参数：几枚）
-    var onRewardTower: ((Int) -> Void)?
-    /// 从排队的奖励金币里拿出最多 jackpotTowerCoins 枚，一次码成塔放出去。没接 3D 场景、或者台面已经挤了就不放（还是一枚一枚落）
+    /// 3D 推币机接上后由它生成币塔（参数：几枚金币、塔顶是第几个玩偶，nil = 不放玩偶）
+    var onRewardTower: ((Int, Int?) -> Void)?
+    /// 塔顶玩偶身上押着的奖金：玩偶还在台面上时先扣着，掉下去那一刻全部变成金币雨落下来（不管从前沿还是侧面掉，一枚不少）。
+    /// 存在 UserDefaults 里：玩偶还在台面上时退出游戏，下次进来直接还回来
+    private(set) var prizeHeld: Int {
+        get { UserDefaults.standard.integer(forKey: "pusher.prizeHeld") }
+        set { UserDefaults.standard.set(newValue, forKey: "pusher.prizeHeld") }
+    }
+    /// 从排队的奖励金币里拿出一座塔（towerCoinCount 枚）和玩偶押的那一份，一次摆到台面上。
+    /// 没接 3D 场景、排队的不够、台面已经挤了，都不放（还是一枚一枚落）。上一个玩偶还没掉下去时只放塔、不放新玩偶
     @discardableResult
     func releaseRewardTower() -> Int {
         guard let onRewardTower, !dropCrowded else { return 0 }
-        let n = min(GameConstants.jackpotTowerCoins, pendingRewardDrops)
-        guard n >= 6 else { return 0 }
-        pendingRewardDrops -= n
-        rewardDropsReleased += n
-        onRewardTower(n)
+        let coins = GameConstants.jackpotTowerCoins
+        let withPrize = prizeHeld == 0 && pendingRewardDrops >= coins + GameConstants.jackpotPrizeCoins
+        guard pendingRewardDrops >= coins else { return 0 }
+        pendingRewardDrops -= coins
+        rewardDropsReleased += coins
+        if withPrize {
+            pendingRewardDrops -= GameConstants.jackpotPrizeCoins
+            prizeHeld = GameConstants.jackpotPrizeCoins
+        }
+        onRewardTower(coins, withPrize ? (ultimateJackpotCount + 2) % 3 : nil)
         HapticManager.shared.jackpot()
-        AudioManager.shared.play(.bedDrop)
-        return n
+        AudioManager.shared.play(.winBig)
+        return coins
+    }
+
+    /// 玩偶掉下台面（或者上次退出时它还在台面上）：押着的奖金全部排队落下
+    func prizeDropped() {
+        let n = prizeHeld
+        guard n > 0 else { return }
+        prizeHeld = 0
+        pendingRewardDrops += n
+        addFloatingScore(text: "+\(n)", x: layout.centerX, y: layout.pusher.maxY - 30, color: .yellow, big: true)
+        AudioManager.shared.play(.winBig)
+        HapticManager.shared.jackpot()
     }
 
     /// 放出一枚奖励金币：从顶部随机位置落下

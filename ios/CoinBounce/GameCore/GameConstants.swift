@@ -75,8 +75,9 @@ struct GameConstants {
     /// v11.7 投币队列上限（两批 10 枚）、同时下落的金币上限（快速连点不会一下子灌满、卡顿）
     static let maxQueuedDrops = 20
     static let maxCoinsInFlight = 12
-    /// v14 大奖币塔：最多多少枚、庆祝画面开始后多久落下（画面 4 秒收起）
-    static let jackpotTowerCoins = 30
+    /// v14 大奖币塔：一座塔多少枚（3×3、2×2、1 摞，每摞 5 枚）、塔顶玩偶押多少枚、庆祝画面开始后多久出现（画面 4 秒收起）
+    static let jackpotTowerCoins = 70
+    static let jackpotPrizeCoins = 50
     static let jackpotTowerDelay = 4.15
     /// BONUS 牌高度（参考像素，1206×2622 画面）：v11.5 用户要求比 95 高约 40%
     static let bonusPlaqueHeightPx: CGFloat = 135
