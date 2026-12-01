@@ -1059,7 +1059,7 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
     }
 
     /// v14 大奖币塔（hj 12-01 定稿）：不从上面落，直接出现在币堆上。三层的方塔——底层 3×3 摞、中层 2×2 摞、顶层 1 摞，每摞 5 枚，
-    /// 一共 70 枚奖励金币；塔顶站一个玩偶（财神 / 孙悟空 / 雅典娜的立牌）。之后全靠推板一点点推：变形、倒、掉，和真的推币机一样。
+    /// 一共 70 枚奖励金币（塔顶的玩偶 hj 12-01 说不要，figure 传 nil）。之后全靠推板一点点推：变形、倒、掉，和真的推币机一样。
     /// 主线程调用时先记下，下一帧在渲染线程生成
     func spawnCoinTower(count: Int, figure: String?) {
         spawnLock.lock()

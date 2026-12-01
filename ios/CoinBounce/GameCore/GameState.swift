@@ -800,7 +800,8 @@ class GameState: ObservableObject {
     func releaseRewardTower() -> Int {
         guard let onRewardTower, !dropCrowded else { return 0 }
         let coins = GameConstants.jackpotTowerCoins
-        let withPrize = prizeHeld == 0 && pendingRewardDrops >= coins + GameConstants.jackpotPrizeCoins
+        // hj 12-01 更正：塔顶不放玩偶（那句是打错的）。开关留着，以后有真的 3D 玩偶模型再说
+        let withPrize = GameConstants.jackpotTowerHasFigurine && prizeHeld == 0 && pendingRewardDrops >= coins + GameConstants.jackpotPrizeCoins
         guard pendingRewardDrops >= coins else { return 0 }
         pendingRewardDrops -= coins
         rewardDropsReleased += coins

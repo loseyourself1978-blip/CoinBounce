@@ -136,8 +136,8 @@ final class BattleEffectsTests: XCTestCase {
     }
 
     // MARK: v14 大奖币塔
-    /// 币塔和塔顶玩偶押的奖金都从排队的奖励金币里拿，一枚不多一枚不少；玩偶掉下去时押的那份原数还回队列
-    func test_rewardTower_takesFromQueue_andPrizeGivesItBack() {
+    /// 币塔从排队的奖励金币里拿，一枚不多一枚不少；不放玩偶（hj 12-01）；以前版本押在玩偶身上的奖金还能原数还回来
+    func test_rewardTower_takesFromQueue_noFigurine() {
         let saved = state.onRewardTower
         defer { state.onRewardTower = saved; UserDefaults.standard.removeObject(forKey: "pusher.prizeHeld") }
         UserDefaults.standard.removeObject(forKey: "pusher.prizeHeld")
@@ -148,22 +148,21 @@ final class BattleEffectsTests: XCTestCase {
         XCTAssertEqual(state.pendingRewardDrops, 300)
         var got: [(Int, Int?)] = []
         state.onRewardTower = { got.append(($0, $1)) }
-        let tower = GameConstants.jackpotTowerCoins, prize = GameConstants.jackpotPrizeCoins
+        let tower = GameConstants.jackpotTowerCoins
+        XCTAssertFalse(GameConstants.jackpotTowerHasFigurine)
         XCTAssertEqual(state.releaseRewardTower(), tower)
         XCTAssertEqual(got.count, 1)
         XCTAssertEqual(got[0].0, tower)
-        XCTAssertNotNil(got[0].1, "带玩偶")
-        XCTAssertEqual(state.pendingRewardDrops, 300 - tower - prize)
-        XCTAssertEqual(state.prizeHeld, prize)
-        // 上一个玩偶还在：第二座塔不带玩偶
-        XCTAssertEqual(state.releaseRewardTower(), tower)
-        XCTAssertNil(got[1].1)
-        XCTAssertEqual(state.pendingRewardDrops, 300 - 2 * tower - prize)
+        XCTAssertNil(got[0].1, "塔顶不放玩偶")
+        XCTAssertEqual(state.pendingRewardDrops, 300 - tower)
+        XCTAssertEqual(state.prizeHeld, 0)
+        // 装过带玩偶那一版的手机上可能还押着 50 枚：下次进推币机原数还回来，只还一次
+        UserDefaults.standard.set(50, forKey: "pusher.prizeHeld")
         state.prizeDropped()
         XCTAssertEqual(state.prizeHeld, 0)
-        XCTAssertEqual(state.pendingRewardDrops, 300 - 2 * tower, "玩偶押的奖金原数还回来")
+        XCTAssertEqual(state.pendingRewardDrops, 300 - tower + 50)
         state.prizeDropped()
-        XCTAssertEqual(state.pendingRewardDrops, 300 - 2 * tower, "只还一次")
+        XCTAssertEqual(state.pendingRewardDrops, 300 - tower + 50)
         state.clearRewardQueueForTesting()
         state.payReward(tower - 1, source: .jackpot)
         XCTAssertEqual(state.releaseRewardTower(), 0, "不够一座塔就不放")
