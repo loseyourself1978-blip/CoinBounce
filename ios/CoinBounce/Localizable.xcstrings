@@ -6123,25 +6123,25 @@
         }
       }
     },
-    "The piggy bank saves 5%% of every coin you play. It holds %lld now. Break it once a day when it has %lld or more.": {
+    "The piggy bank saves 1%% of every coin you play. It holds %lld now. Break it once a day when it has %lld or more.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你每花一枚金币，存钱罐就存下 5%%。现在有 %lld 枚。存到 %lld 枚以上，每天可以砸一次。"
+            "value": "你每花一枚金币，存钱罐就存下 1%%。现在有 %lld 枚。存到 %lld 枚以上，每天可以砸一次。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你每花一枚金幣，存錢罐就存下 5%%。現在有 %lld 枚。存到 %lld 枚以上，每天可以砸一次。"
+            "value": "你每花一枚金幣，存錢罐就存下 1%%。現在有 %lld 枚。存到 %lld 枚以上，每天可以砸一次。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "使ったメダルの 5%% が貯金箱にたまるよ。いまは %lld 枚。%lld 枚以上で 1 日 1 回割れるよ。"
+            "value": "使ったメダルの 1%% が貯金箱にたまるよ。いまは %lld 枚。%lld 枚以上で 1 日 1 回割れるよ。"
           }
         }
       }
@@ -6169,25 +6169,25 @@
         }
       }
     },
-    "Piggy bank: 5% of the coins you play are saved, up to 200. Break it once a day in the lobby when it holds 20 or more.": {
+    "Piggy bank: 1% of the coins you play are saved, up to 100. Break it once a day in the lobby when it holds 10 or more.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "存钱罐：你花掉的金币有 5% 会存进去，最多存 200 枚。存到 20 枚以上，每天可以在大厅砸开一次。"
+            "value": "存钱罐：你花掉的金币有 1% 会存进去，最多存 100 枚。存到 10 枚以上，每天可以在大厅砸开一次。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "存錢罐：你花掉的金幣有 5% 會存進去，最多存 200 枚。存到 20 枚以上，每天可以在大廳砸開一次。"
+            "value": "存錢罐：你花掉的金幣有 1% 會存進去，最多存 100 枚。存到 10 枚以上，每天可以在大廳砸開一次。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "貯金箱：使ったメダルの 5% がたまります（最大 200 枚）。20 枚以上たまると、ロビーで 1 日 1 回割れます。"
+            "value": "貯金箱：使ったメダルの 1% がたまります（最大 100 枚）。10 枚以上たまると、ロビーで 1 日 1 回割れます。"
           }
         }
       }

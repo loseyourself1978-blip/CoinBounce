@@ -295,6 +295,10 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
     /// 等待在渲染线程生成的下落金币（主线程投币时放进来）
     private var pendingSpawns: [(CGPoint, CGVector, Bool, Bool)] = []
     private var pendingTower: (layers: Int, figure: String?, since: TimeInterval)?
+    /// 台面上的金币爬上推板顶面的次数（应该接近 0）
+    private(set) var pileToPusherCount = 0
+    private let towerLogging = ProcessInfo.processInfo.arguments.contains("-towerLog")
+    private var lastTowerSummary = -1
     /// 塔真的摆到台面上了（主线程回调：几层）
     var onTowerPlaced: ((Int) -> Void)?
     /// 塔顶的玩偶（一次只有一个）
@@ -886,9 +890,18 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
     /// 推板最快多快（正常往复时最快约 2；留一点余量用来追上卡顿落下的距离）
     static let pusherMaxSpeed: Float = 3.2
 
+    /// 对照用（-pusherKinematic）：回到 v13 的做法——运动学物体 + 动作。只用来量两种做法的出币比例差多少
+    private static let legacyPusher = ProcessInfo.processInfo.arguments.contains("-pusherKinematic")
+
     private func startPusher(multiplier: Double) {
         pusher.removeAction(forKey: "push")
         pusherMultiplier = max(0.1, multiplier)
+        if Self.legacyPusher {
+            pusher.physicsBody?.type = .kinematic
+            let forward = SCNAction.moveBy(x: 0, y: 0, z: CGFloat(geo.pusherStroke), duration: config.pusherPeriod / 2 / pusherMultiplier)
+            forward.timingMode = .easeInEaseOut
+            pusher.runAction(.sequence([.move(to: pusherRestPosition, duration: 0.1), .repeatForever(.sequence([forward, forward.reversed()]))]), forKey: "push")
+        }
     }
 
     /// 相位 → 推板离退到底的位置多远（进、退都是先慢后快再慢）
@@ -905,7 +918,7 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
     }
 
     private func stepPusher(time: TimeInterval) {
-        guard let pusher, let body = pusher.physicsBody else { return }
+        guard !Self.legacyPusher, let pusher, let body = pusher.physicsBody else { return }
         let dt = pusherLastTime == 0 ? 0 : min(0.1, max(0, time - pusherLastTime))
         pusherLastTime = time
         pusherPhase += dt / max(0.01, config.pusherPeriod / pusherMultiplier)
@@ -1133,6 +1146,8 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         return out
     }
 
+    static var towerCoinFriction: CGFloat = 0.8
+
     /// 塔要占的那块台面：紧挨着退到底的推板前脸
     private func towerFootprint() -> (centerZ: Float, halfX: Float, halfZ: Float) {
         let r = config.coinRadius, d = r * 2.04
@@ -1175,6 +1190,9 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
             if layer == 0 || layer == layers - 1 { debugNodes.append(node) }
             node.eulerAngles = SCNVector3Zero
             node.physicsBody?.resetTransform()
+            // 塔上的金币互相之间摩擦大一些（普通金币之间只有 0.09，很滑）：推板推塔底的时候，上面几层跟着塔一起走，
+            // 不会留在原地、滑到推板顶上再被驮回去
+            node.physicsBody?.friction = PusherScene3D.towerCoinFriction
             if let track = tracks[ObjectIdentifier(node)] { track.isReward = true }
             rewardSpawned += 1
         }
@@ -1420,6 +1438,10 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         spawnLock.unlock()
         placeTowerIfReady(time: time)
         checkPrize()
+        if towerLogging, Int(time) % 10 == 0, Int(time) != lastTowerSummary {
+            lastTowerSummary = Int(time)
+            NSLog("TOWERSUM climbs=%d standing=%d coins=%d", pileToPusherCount, standingViolations, coins.count)
+        }
         for (s, v, special, reward) in spawns { makeFallingCoin(atScreen: s, screenVelocity: v, special: special, reward: reward) }
         updateBonusGate()
         if logsPhysicsStats {
@@ -1743,6 +1765,14 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         guard ph != track.phase, ph != .airborne else { return }
         let previous = track.phase
         track.phase = ph
+        // v14 诊断：台面上的金币爬到推板顶上（之后会被推板驮着往回走——hj 说的「被吸回去」）
+        if previous == .onPile && ph == .onPusher {
+            pileToPusherCount += 1
+            if towerLogging {
+                let v = node.physicsBody?.velocity ?? SCNVector3Zero
+                NSLog("CLIMB n=%d at x=%.2f y=%.2f z=%.2f pusherFront=%.2f vz=%.2f age=%.1f reward=%d", pileToPusherCount, p.x, p.y, p.z, pusherFrontZ, v.z, now - track.born, track.isReward ? 1 : 0)
+            }
+        }
         if logsLifecycle { track.history += " \(ph.rawValue)@\(String(format: "%.1f", now - track.born)) y\(String(format: "%.2f", p.y)) z\(String(format: "%.1f", p.z))" }
         if !track.prefilled, track.firstLanding == nil, [.onPusher, .onRamp, .onPile].contains(ph) {
             track.firstLanding = ph

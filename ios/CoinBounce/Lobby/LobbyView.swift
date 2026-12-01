@@ -302,7 +302,7 @@ struct LobbyView: View {
         if bank.brokenToday() {
             say(String(localized: "You already broke the piggy bank today. It holds \(bank.coins) now. Come back tomorrow!"), pose: .blowKiss)
         } else {
-            say(String(localized: "The piggy bank saves 5% of every coin you play. It holds \(bank.coins) now. Break it once a day when it has \(PiggyBank.minBreakCoins) or more."), pose: .idle)
+            say(String(localized: "The piggy bank saves 1% of every coin you play. It holds \(bank.coins) now. Break it once a day when it has \(PiggyBank.minBreakCoins) or more."), pose: .idle)
         }
     }
 }

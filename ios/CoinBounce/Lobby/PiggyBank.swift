@@ -2,15 +2,17 @@ import SwiftUI
 import Combine
 
 // MARK: - v14 存钱罐（hj 12-01 同意做，灵感来自市场调研里 Sled Surfers 的存钱罐；这里是免费版，不涉及内购）
-/// 每花 1 枚金币（推币机投币、老虎机下注、轮盘、弹珠台…），存钱罐里存 5%，最多存 200 枚。
-/// 存到 20 枚以上，每天可以在大厅砸开一次，里面的整枚金币全部到账（不足 1 枚的零头留着）。
-/// 这是额外送的：玩得越多，第二天回来能砸出来的越多，一天最多 200 枚
+/// 每花 1 枚金币（推币机投币、老虎机下注、轮盘、弹珠台…），存钱罐里存 1%，最多存 100 枚。
+/// 存到 10 枚以上，每天可以在大厅砸开一次，里面的整枚金币全部到账（不足 1 枚的零头留着）。
+/// 这是额外送的。比例定成 1% 的原因（hj 12-01：整体投币 / 出币比例要略低于 1）：推币机的设计返还率约 0.985
+/// （BossPlan.analyticReturn；12-01 实测稳定后前沿出币 92–94%，和模型一致），加上这 1% 是 0.995 左右，仍然低于 1。
+/// 一开始定的 5% 会把它抬到 1 以上
 final class PiggyBank: ObservableObject {
     static let shared = PiggyBank()
     /// 每花 1 枚存多少「分」（100 分 = 1 枚）
-    static let centsPerCoin = 5
-    static let capCoins = 200
-    static let minBreakCoins = 20
+    static let centsPerCoin = 1
+    static let capCoins = 100
+    static let minBreakCoins = 10
 
     private let defaults: UserDefaults
     private let keyCents: String, keyDay: String

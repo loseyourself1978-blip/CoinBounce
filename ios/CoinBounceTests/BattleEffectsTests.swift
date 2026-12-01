@@ -136,11 +136,11 @@ final class BattleEffectsTests: XCTestCase {
     }
 
     // MARK: v14 大奖币塔
-    /// 层数：6–9 层，每层前后两排，从 5 枚宽收到 1 枚宽（40 / 46 / 52 / 58 枚）；抽层数的机会 40% / 30% / 20% / 10%
+    /// 层数：6–9 层，每层一排，从 5 枚宽收到 1 枚宽（20 / 23 / 26 / 29 枚）；抽层数的机会 40% / 30% / 20% / 10%
     func test_towerLayers_andCoinCounts() {
         XCTAssertEqual(GameConstants.towerWidths(layers: 6), [5, 5, 4, 3, 2, 1])
         XCTAssertEqual(GameConstants.towerWidths(layers: 9), [5, 5, 4, 4, 3, 3, 2, 2, 1])
-        XCTAssertEqual(GameConstants.jackpotTowerLayerRange.map { GameConstants.towerCoins(layers: $0) }, [40, 46, 52, 58])
+        XCTAssertEqual(GameConstants.jackpotTowerLayerRange.map { GameConstants.towerCoins(layers: $0) }, [20, 23, 26, 29])
         for n in GameConstants.jackpotTowerLayerRange {
             let w = GameConstants.towerWidths(layers: n)
             XCTAssertEqual(w.count, n)
@@ -169,23 +169,25 @@ final class BattleEffectsTests: XCTestCase {
         XCTAssertEqual(state.towerAnnouncement, 9)
         XCTAssertEqual(got.count, 1)
         XCTAssertEqual(got[0].0, 9)
-        XCTAssertNotNil(got[0].1, "带玩偶")
-        XCTAssertEqual(state.pendingRewardDrops, 300 - 58 - prize)
-        XCTAssertEqual(state.prizeHeld, prize)
+        XCTAssertNil(got[0].1, "不带玩偶（hj 12-01）")
+        XCTAssertEqual(state.pendingRewardDrops, 300 - 29)
+        XCTAssertEqual(state.prizeHeld, 0)
         // 上一个玩偶还在：第二座塔不带玩偶
         state.randomUnit = { 0.1 }           // 6 层
         XCTAssertEqual(state.releaseRewardTower(), 6)
         XCTAssertNil(got[1].1)
-        XCTAssertEqual(state.pendingRewardDrops, 300 - 58 - 40 - prize)
+        XCTAssertEqual(state.pendingRewardDrops, 300 - 29 - 20)
+        // 装过带玩偶那几版的手机上可能还押着 50 枚：原数还回来，只还一次
+        UserDefaults.standard.set(prize, forKey: "pusher.prizeHeld")
         state.prizeDropped()
         XCTAssertEqual(state.prizeHeld, 0)
-        XCTAssertEqual(state.pendingRewardDrops, 300 - 58 - 40, "玩偶押的奖金原数还回来")
+        XCTAssertEqual(state.pendingRewardDrops, 300 - 29 - 20 + prize)
         state.prizeDropped()
-        XCTAssertEqual(state.pendingRewardDrops, 300 - 58 - 40, "只还一次")
+        XCTAssertEqual(state.pendingRewardDrops, 300 - 29 - 20 + prize, "只还一次")
         state.clearRewardQueueForTesting()
-        state.payReward(39, source: .jackpot)
+        state.payReward(19, source: .jackpot)
         XCTAssertEqual(state.releaseRewardTower(), 0, "不够一座塔就不放")
-        XCTAssertEqual(state.pendingRewardDrops, 39)
+        XCTAssertEqual(state.pendingRewardDrops, 19)
         // 台面挤的时候（放币变慢）塔照样摆
         state.clearRewardQueueForTesting()
         state.payReward(100, source: .jackpot)
@@ -196,7 +198,7 @@ final class BattleEffectsTests: XCTestCase {
         XCTAssertEqual(state.releaseRewardTower(), 6)
     }
 
-    /// 阶梯形金字塔：每层前后两排、同一层互相不重叠；窄一枚的那层错开半枚，压在下面两枚的接缝上；整座塔放得进一个推板行程
+    /// 阶梯形金字塔：每层一排、同一层互相不重叠；窄一枚的那层错开半枚，压在下面两枚的接缝上；整座塔放得进一个推板行程
     func test_towerPositions_steppedWall() {
         let r: Float = 0.435, t: Float = 0.06
         for layers in GameConstants.jackpotTowerLayerRange {
@@ -204,7 +206,7 @@ final class BattleEffectsTests: XCTestCase {
         }
         let ps = PusherScene3D.towerPositions(layers: 9, radius: r, thickness: t, base: SCNVector3(0, 0, -37))
         let bottom = ps.filter { $0.layer == 0 }.map(\.position)
-        XCTAssertEqual(bottom.count, 10)
+        XCTAssertEqual(bottom.count, 5)
         for i in 0..<bottom.count { for j in (i + 1)..<bottom.count {
             XCTAssertGreaterThanOrEqual(max(abs(bottom[i].x - bottom[j].x), abs(bottom[i].z - bottom[j].z)), 2 * r, "同一层的两枚不重叠")
         } }

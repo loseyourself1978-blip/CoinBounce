@@ -79,7 +79,7 @@ struct GameConstants {
     /// 空隙只有一个推板行程深，所以塔是「一堵墙」的形状：每层前后两排，最底下一层 5 枚宽，越往上越窄，正面看是阶梯形。
     /// 各层多宽见 towerWidths；一共 6 层 40 枚、7 层 46 枚、8 层 52 枚、9 层 58 枚
     static let jackpotTowerLayerRange = 6...9
-    static let towerBaseWidth = 5, towerRows = 2
+    static let towerBaseWidth = 5, towerRows = 1      // hj 12-01：一排就够
     /// 抽到 6、7、8、9 层的机会：40%、30%、20%、10%
     static func towerLayers(roll: Double) -> Int { roll < 0.4 ? 6 : roll < 0.7 ? 7 : roll < 0.9 ? 8 : 9 }
     /// 每层几枚宽（从下往上）：从 5 均匀收到 1
@@ -92,7 +92,7 @@ struct GameConstants {
     static let jackpotRainHold = 14.0
     /// 塔顶玩偶押多少枚；庆祝画面开始后多久出现塔（画面 4 秒收起）
     static let jackpotPrizeCoins = 50
-    static let jackpotTowerHasFigurine = true
+    static let jackpotTowerHasFigurine = false     // hj 12-01：玩偶会钻进绿色挡板中间，拿掉
     static let jackpotTowerDelay = 4.15
     /// BONUS 牌高度（参考像素，1206×2622 画面）：v11.5 用户要求比 95 高约 40%
     static let bonusPlaqueHeightPx: CGFloat = 135
