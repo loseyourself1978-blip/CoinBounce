@@ -213,4 +213,20 @@ final class AdRewardTests: XCTestCase {
         XCTAssertFalse(AppConfig.isTestFlightReceipt(URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/X/StoreKit/receipt")))
         XCTAssertFalse(AppConfig.isTestFlightReceipt(nil))
     }
+
+    /// v14 VIP：不用看广告，点一下直接到账；每天次数和冷却照旧
+    func test_vip_claimsWithoutAd_sameLimits() {
+        let saved = state.isVIP
+        defer { state.isVIP = saved }
+        state.isVIP = { true }
+        state.creditAdRewardDirectly = true
+        defer { state.creditAdRewardDirectly = false }
+        state.lastAdRewardAt = nil
+        let before = state.availableCoins, used = state.adRewardsUsed(on: Date())
+        state.requestFreeCoins()
+        XCTAssertEqual(state.availableCoins, before + GameConstants.adRewardCoins, "没放广告也到账")
+        XCTAssertEqual(state.adRewardsUsed(on: Date()), used + 1)
+        state.requestFreeCoins()
+        XCTAssertEqual(state.availableCoins, before + GameConstants.adRewardCoins, "冷却中不能连着领")
+    }
 }

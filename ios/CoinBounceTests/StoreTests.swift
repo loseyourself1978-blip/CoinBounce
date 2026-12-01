@@ -1,0 +1,72 @@
+import XCTest
+import StoreKitTest
+@testable import CoinBounce
+
+/// v14 内购：用 Xcode 的本地商店（Products.storekit），不连苹果的服务器。
+/// 这里测：一笔交易该发什么货、权益核对。从本地商店拉商品在测试宿主里时灵时不灵（有时一个都拉不到），不作为测试。弹系统购买页那一步（product.purchase）在没有界面的测试里会一直等，
+/// 本地商店代买（session.buyProduct）在测试宿主里报 notEntitled，所以真正的购买在真机沙盒里手动测
+@MainActor
+final class StoreTests: XCTestCase {
+    private var session: SKTestSession!
+    private var defaults: UserDefaults!
+
+    override func setUp() async throws {
+        session = try SKTestSession(configurationFileNamed: "Products")
+        session.disableDialogs = true
+        session.clearTransactions()
+        defaults = UserDefaults(suiteName: "StoreTests")!
+        defaults.removePersistentDomain(forName: "StoreTests")
+    }
+
+    override func tearDown() async throws {
+        session.clearTransactions()
+    }
+
+    /// 最多等 5 秒，等到条件成立
+    private func wait(_ what: String, until condition: @escaping () -> Bool) async {
+        for _ in 0..<100 {
+            if condition() { return }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTFail("等不到：\(what)")
+    }
+
+    /// 砸存钱罐是消耗型：一笔交易发一次货，可以再买；不会变成 VIP；退款的那笔不发货
+    func test_piggyDelivery_eachTransactionPaysOnce() {
+        let store = Store(defaults: defaults)
+        var delivered = 0
+        store.onPiggyPurchased = { delivered += 1; return 300 }
+        XCTAssertTrue(store.deliver(productID: Store.piggyID, revoked: false))
+        XCTAssertEqual(delivered, 1)
+        XCTAssertEqual(store.lastPiggyPayout, 300)
+        XCTAssertTrue(store.deliver(productID: Store.piggyID, revoked: false))
+        XCTAssertEqual(delivered, 2)
+        XCTAssertFalse(store.deliver(productID: Store.piggyID, revoked: true))
+        XCTAssertEqual(delivered, 2)
+        XCTAssertFalse(store.isVIP)
+        XCTAssertFalse(store.deliver(productID: "com.example.unknown", revoked: false), "不认识的商品不发货")
+    }
+
+    /// VIP 是一次性的：买完就是 VIP，记在本机，重开 App 不用等商店回话；退款以后取消
+    func test_vipDelivery_persists_andRefundRemovesIt() {
+        let store = Store(defaults: defaults)
+        XCTAssertFalse(store.isVIP)
+        XCTAssertTrue(store.deliver(productID: Store.vipID, revoked: false))
+        XCTAssertTrue(store.isVIP)
+        XCTAssertTrue(defaults.bool(forKey: Store.vipKey))
+        XCTAssertTrue(Store(defaults: defaults).isVIP)
+        XCTAssertFalse(store.deliver(productID: Store.vipID, revoked: true))
+        XCTAssertFalse(store.isVIP)
+        XCTAssertFalse(defaults.bool(forKey: Store.vipKey))
+    }
+
+    /// 没买过：核对权益以后不是 VIP；本机记着是 VIP 但商店里没有这笔（比如退款了），核对以后取消
+    func test_noPurchase_isNotVIP_andStaleFlagIsCleared() async {
+        defaults.set(true, forKey: Store.vipKey)
+        let store = Store(defaults: defaults)
+        XCTAssertTrue(store.isVIP)
+        await store.refreshEntitlements()
+        XCTAssertFalse(store.isVIP)
+        XCTAssertFalse(defaults.bool(forKey: Store.vipKey))
+    }
+}

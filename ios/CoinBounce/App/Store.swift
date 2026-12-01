@@ -97,19 +97,24 @@ final class Store: ObservableObject {
     @discardableResult
     private func handle(_ result: VerificationResult<Transaction>) async -> Bool {
         guard case .verified(let t) = result else { return false }
-        var delivered = false
-        switch t.productID {
-        case Self.vipID:
-            setVIP(t.revocationDate == nil)
-            delivered = t.revocationDate == nil
-        case Self.piggyID:
-            if t.revocationDate == nil {
-                lastPiggyPayout = onPiggyPurchased()
-                delivered = true
-            }
-        default: break
-        }
+        let delivered = deliver(productID: t.productID, revoked: t.revocationDate != nil)
         await t.finish()
         return delivered
+    }
+
+    /// 一笔验证过的交易该发什么货（和 StoreKit 无关，测试直接调）。revoked = 退款 / 被撤销。返回 true = 发了货
+    @discardableResult
+    func deliver(productID: String, revoked: Bool) -> Bool {
+        switch productID {
+        case Self.vipID:
+            setVIP(!revoked)
+            return !revoked
+        case Self.piggyID:
+            guard !revoked else { return false }
+            lastPiggyPayout = onPiggyPurchased()
+            return true
+        default:
+            return false
+        }
     }
 }

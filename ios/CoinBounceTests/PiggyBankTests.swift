@@ -60,6 +60,21 @@ final class PiggyBankTests: XCTestCase {
         XCTAssertTrue(bank().brokenToday(now: day(2)), "哪天砸过也存在本机")
     }
 
+    /// 付费砸罐：罐里整枚的两倍，最少 300；不看今天免费砸过没有，也不占免费的那一次；零头留着
+    func test_paidBreak_doublesWithMinimum_andKeepsFreeBreak() {
+        let b = bank()
+        b.add(spent: 4550)                     // 45.5 枚
+        XCTAssertEqual(b.paidPayout, PiggyBank.paidMinimum, "两倍才 90，给保底 300")
+        XCTAssertEqual(b.paidBreak(), 300)
+        XCTAssertEqual(credited, [300])
+        XCTAssertEqual(b.cents, 50)
+        XCTAssertFalse(b.brokenToday(now: day(1)), "不占免费的那一次")
+        b.cents_forTesting(20_000)             // 200 枚
+        XCTAssertEqual(b.paidPayout, 400)
+        XCTAssertEqual(b.paidBreak(), 400)
+        XCTAssertEqual(b.coins, 0)
+    }
+
     /// hj 12-01：整体投币 / 出币比例要略低于 1。推币机的设计返还率加上存钱罐的比例，仍然低于 1
     func test_totalReturn_withPiggyBank_staysBelowOne() {
         let base = BossPlan.ko50per2000.analyticReturn

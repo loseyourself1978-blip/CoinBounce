@@ -38,6 +38,7 @@
 		6A899AEB6DB1EC1EBA022400 /* PachinkoReelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D1A75F48750EC29CE2F60F8 /* PachinkoReelView.swift */; };
 		6C9D0B2EB8F3BC39C1FF27F4 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41D735EA0A518CF7003A359 /* GameCenter.swift */; };
 		6D718B9AE32C4BAECE98CB50 /* SlotsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F6178C545882280857C1B8 /* SlotsView.swift */; };
+		6DCB1E08B693AF92934ED6D7 /* Products.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 53957C1184C5CC3DA6685EBA /* Products.storekit */; };
 		78F936A1CDA0E1E0342E482E /* CaishenGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9FBF4D8D96DEE0AFC059038 /* CaishenGame.swift */; };
 		7CB20CEDABF6EE2B7D6731A8 /* Icon3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = D46437215F0A7ED0248FC3F7 /* Icon3D.swift */; };
 		8000D58EC614E15DC4C29798 /* ShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D699E467F9447BF3A79663 /* ShareCard.swift */; };
@@ -67,6 +68,7 @@
 		B1A1E1EF2C00000100000008 /* CoinPusherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A1E1F02C00000100000008 /* CoinPusherView.swift */; };
 		B1A1E1F12C00000100000009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1A1E1F22C00000100000009 /* Assets.xcassets */; };
 		B2CD1DD86E4E5666B31C65F9 /* ReviewPromptTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 376343C1D9840D127C12A132 /* ReviewPromptTests.swift */; };
+		B92DFB5F84F3924612D22085 /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8057EA53D19FBB4B17B68AB /* StoreTests.swift */; };
 		BAE88F5A7D8ABB71D3C088F6 /* PachinkoGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505DDA742C9B2F3F4C4B5E91 /* PachinkoGame.swift */; };
 		C00EF1A5C77513DCDFAFAFDA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0CEEBDFBB7C821B4EA8DEE9 /* SettingsView.swift */; };
 		C01AD1F3908B38A4F60ABA0A /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0C08BE306C19A1AD748AA16 /* AppConfig.swift */; };
@@ -165,6 +167,7 @@
 		4D1A75F48750EC29CE2F60F8 /* PachinkoReelView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PachinkoReelView.swift; sourceTree = "<group>"; };
 		505DDA742C9B2F3F4C4B5E91 /* PachinkoGame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PachinkoGame.swift; sourceTree = "<group>"; };
 		52322E7485D2A68FB93F5E1D /* TimedGift.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TimedGift.swift; sourceTree = "<group>"; };
+		53957C1184C5CC3DA6685EBA /* Products.storekit */ = {isa = PBXFileReference; includeInIndex = 1; path = Products.storekit; sourceTree = "<group>"; };
 		554EE2EE9D98A71F95DCABAF /* CaishenArt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CaishenArt.swift; path = CaishenArt.swift; sourceTree = "<group>"; };
 		55691F210487D05250F8F86D /* sfx_pk_nail_3.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_pk_nail_3.wav; sourceTree = "<group>"; };
 		58FE18A1DB092C83A3CF8598 /* CaishenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CaishenTests.swift; sourceTree = "<group>"; };
@@ -259,6 +262,7 @@
 		D2D35DF00E38C8621F77996A /* sfx_pk_attacker.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_pk_attacker.wav; sourceTree = "<group>"; };
 		D41D735EA0A518CF7003A359 /* GameCenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
 		D46437215F0A7ED0248FC3F7 /* Icon3D.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Icon3D.swift; sourceTree = "<group>"; };
+		D8057EA53D19FBB4B17B68AB /* StoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
 		D8E1DAFBFC2A86117243EE97 /* Festival.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Festival.swift; sourceTree = "<group>"; };
 		D9FBF4D8D96DEE0AFC059038 /* CaishenGame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CaishenGame.swift; sourceTree = "<group>"; };
 		DCF0496E3C6F9211B73D0B16 /* RampTableProto.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RampTableProto.swift; sourceTree = "<group>"; };
@@ -368,6 +372,8 @@
 				376343C1D9840D127C12A132 /* ReviewPromptTests.swift */,
 				15697BC7766D6A71816F308B /* RampTableTests.swift */,
 				74E9B4181DBFAB89A1877FAF /* PiggyBankTests.swift */,
+				D8057EA53D19FBB4B17B68AB /* StoreTests.swift */,
+				53957C1184C5CC3DA6685EBA /* Products.storekit */,
 			);
 			path = CoinBounceTests;
 			sourceTree = "<group>";
@@ -544,6 +550,7 @@
 			buildPhases = (
 				B1A1AAAD2C00000200000001 /* Sources */,
 				B1A1AAAC2C00000200000001 /* Frameworks */,
+				7876AC3947E99079E89BA6E5 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -622,6 +629,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		7876AC3947E99079E89BA6E5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6DCB1E08B693AF92934ED6D7 /* Products.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B1A1E1DD2C00000100000000 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -698,6 +713,7 @@
 				B2CD1DD86E4E5666B31C65F9 /* ReviewPromptTests.swift in Sources */,
 				65FA3E4A25D0F235F756506D /* RampTableTests.swift in Sources */,
 				F2E900481C935471F585E2F6 /* PiggyBankTests.swift in Sources */,
+				B92DFB5F84F3924612D22085 /* StoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

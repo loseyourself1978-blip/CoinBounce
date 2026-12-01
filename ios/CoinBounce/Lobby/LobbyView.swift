@@ -149,7 +149,8 @@ struct LobbyView: View {
                     }
                 }
             } label: {
-                Text("Smash now for \(PiggyBank.shared.paidPayout) coins · \(store.price(Store.piggyID) ?? "")")
+                let payout = PiggyBank.shared.paidPayout, price = store.price(Store.piggyID) ?? ""
+                Text(verbatim: String(localized: "Smash now for \(payout) coins · \(price)"))
             }
             Button("Not now", role: .cancel) {}
         } message: {
@@ -167,6 +168,8 @@ struct LobbyView: View {
             #if DEBUG
             // 量首次进入时间：-debugEnterPachinkoAfter 5 → 5 秒后自动进弹子机
             let args = ProcessInfo.processInfo.arguments
+            // -debugOpenSettings：直接打开设置（截商店那一栏的图用）
+            if args.contains("-debugOpenSettings") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { showSettings = true } }
             // -lobbyBunnyCycle：每 0.6 秒换一句话、换一个动作（逐帧检查换动作时有没有重影）
             if args.contains("-lobbyBunnyCycle") {
                 Timer.scheduledTimer(withTimeInterval: 0.6, repeats: true) { _ in greet() }

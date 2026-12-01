@@ -44,6 +44,9 @@ final class PiggyBank: ObservableObject {
     func brokenToday(now: Date = Date()) -> Bool { lastBreakDay == DailyBonus.dayKey(now) }
     func canBreak(now: Date = Date()) -> Bool { coins >= PiggyBank.minBreakCoins && !brokenToday(now: now) }
 
+    /// 测试用：直接把罐子设成多少分
+    func cents_forTesting(_ c: Int) { cents = c; defaults.set(c, forKey: keyCents) }
+
     /// 付费砸罐最少给多少枚（罐里没几枚的时候买，也值这个价）
     static let paidMinimum = 300
     /// 付费砸罐现在能给多少枚：罐里整枚的两倍，最少 paidMinimum

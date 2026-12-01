@@ -22,6 +22,8 @@ struct CoinBounceApp: App {
                 .task {
                     // v14 内购：监听交易、拉商品；GameState 通过这个闭包知道是不是 VIP（测试宿主里不连商店）
                     guard NSClassFromString("XCTestCase") == nil else { return }
+                    // 自动化截图（-debugNoAds）时也不连：模拟器没登录 Apple 账户，一连商店系统就弹「登录 Apple 账户」挡住画面
+                    guard !ProcessInfo.processInfo.arguments.contains("-debugNoAds") else { return }
                     Store.shared.start()
                     GameState.shared.isVIP = { Store.shared.isVIP }
                 }

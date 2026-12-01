@@ -1,0 +1,27 @@
+{
+  "identifier" : "C0B0C0B0",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "6841377703",
+      "localizations" : [ { "description" : "Break the piggy bank now for double coins", "displayName" : "Piggy Bank Smash", "locale" : "en_US" } ],
+      "productID" : "com.coinbounce.CoinBounce.piggybreak",
+      "referenceName" : "Piggy Bank Break x2",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "6841378042",
+      "localizations" : [ { "description" : "+50 coins without ads. Double daily bonus.", "displayName" : "VIP Pass", "locale" : "en_US" } ],
+      "productID" : "com.coinbounce.CoinBounce.premium",
+      "referenceName" : "VIP Pass",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_failTransactionsEnabled" : false, "_locale" : "en_US", "_storefront" : "USA", "_storeKitErrors" : [] },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}
