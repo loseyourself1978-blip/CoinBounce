@@ -299,6 +299,11 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
     private(set) var pileToPusherCount = 0
     private let towerLogging = ProcessInfo.processInfo.arguments.contains("-towerLog")
     private var lastTowerSummary = -1
+    /// 台面上的金币往上最快多快、转得最快多快（见物理回调里的说明）
+    static var pileMaxRise: Float = ProcessInfo.processInfo.arguments.contains("-noCalm") ? 1e6 : 0.9     // -noCalm：对照用，不设上限
+    static var pileMaxSpin: Float = ProcessInfo.processInfo.arguments.contains("-noCalm") ? 1e6 : 5.5
+    /// 诊断：被上限按住的次数（明显在蹿的 / 猛翻的）、台面上的金币飞到比推板顶还高一大截的帧数
+    private(set) var jumpClamps = 0, spinClamps = 0, highFlyers = 0, midFlyers = 0, fastRises = 0
     /// 塔真的摆到台面上了（主线程回调：几层）
     var onTowerPlaced: ((Int) -> Void)?
     /// 塔顶的玩偶（一次只有一个）
@@ -1440,7 +1445,7 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         checkPrize()
         if towerLogging, Int(time) % 10 == 0, Int(time) != lastTowerSummary {
             lastTowerSummary = Int(time)
-            NSLog("TOWERSUM climbs=%d standing=%d coins=%d", pileToPusherCount, standingViolations, coins.count)
+            NSLog("TOWERSUM climbs=%d standing=%d coins=%d jumpClamps=%d spinClamps=%d highFlyers=%d midFlyers=%d fastRises=%d deckClamps=%d", pileToPusherCount, standingViolations, coins.count, jumpClamps, spinClamps, highFlyers, midFlyers, fastRises, deckClamps)
         }
         for (s, v, special, reward) in spawns { makeFallingCoin(atScreen: s, screenVelocity: v, special: special, reward: reward) }
         updateBonusGate()
@@ -1549,6 +1554,25 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
                 deckClamps += 1
             }
             updatePhase(node, track: track, position: p, now: now)
+            // v14（hj 12-01：金币塔撞进币堆时有金币跳起来、猛翻）：台面上的金币被互相挤压时，物理引擎偶尔把它们猛地顶起来。
+            // 真的推币机上金币只会被慢慢挤高、叠上去、滑下来，不会蹿。所以给台面上的金币一个上限：往上最快 pileMaxRise，
+            // 转得最快 pileMaxSpin。正常的推挤（被挤上别的金币时往上约 0.3）和刚落地时倒下的转动（2.5–4）都在上限以内
+            if track.phase == .onPile, !track.falling, let body = node.physicsBody {
+                var v = body.velocity
+                if v.y > PusherScene3D.pileMaxRise {
+                    if v.y > PusherScene3D.pileMaxRise * 2 { jumpClamps += 1 }
+                    v.y = PusherScene3D.pileMaxRise
+                    body.velocity = v
+                }
+                let w = body.angularVelocity
+                if abs(w.w) > PusherScene3D.pileMaxSpin {
+                    body.angularVelocity = SCNVector4(w.x, w.y, w.z, w.w > 0 ? PusherScene3D.pileMaxSpin : -PusherScene3D.pileMaxSpin)
+                    spinClamps += 1
+                }
+                if p.y > geo.pusherHeight + config.coinRadius * 1.6 { highFlyers += 1 }
+                if p.y > geo.pusherHeight + 0.12 { midFlyers += 1 }
+                if body.velocity.y > 1.8 { fastRises += 1 }
+            }
             if PusherScene3D.hybridPile { updatePileCollider(node, track: track, position: p, now: now, among: snapshot) }
             // v11.5：推板扫过的那段台面上的金币不休眠——睡着的金币被推板前脸撞醒时会一下子弹开（画面上跳一下）
             if let body = node.physicsBody {
