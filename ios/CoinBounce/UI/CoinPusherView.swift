@@ -360,6 +360,7 @@ struct CoinPusherView: View {
                     pusher3D.spawnCoinTower(layers: layers, figure: figure.map { ["CaishenIdle", "WukongIdle", "AthenaIdle"][$0 % 3] })
                 }
                 pusher3D.onPrizeDropped = { _ in gameState.prizeDropped() }
+                pusher3D.onTowerPlaced = { layers in gameState.towerPlaced(layers: layers) }
                 // 上次退出时玩偶还在台面上：押着的奖金现在还回来
                 if !pusher3D.hasPrize { gameState.prizeDropped() }
                 gameState.onPauseChanged = { [pusher3D] paused in pusher3D.setPaused(paused) }

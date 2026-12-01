@@ -513,16 +513,18 @@ class GameState: ObservableObject {
     /// 两边都有时一枚一枚轮流。台面的进币速度和 v11.7 实测过帧率的「玩家连点」完全一样，奖励再大也不会一下子灌满
     private var lastReleaseWasPlayer = false
     private func releaseQueuedDrops(dt: CGFloat) {
-        guard dropQueue > 0 || pendingRewardDrops > 0 else { dropQueueClock = 0; return }
+        // 被压住的奖励金币（大奖后等塔摆好）这会儿当作没有
+        let held = rewardsHeld
+        guard dropQueue > 0 || (pendingRewardDrops > 0 && !held) else { dropQueueClock = 0; return }
         dropQueueClock += dt
         let interval = CGFloat(currentDropInterval)
-        while (dropQueue > 0 || pendingRewardDrops > 0) && dropQueueClock >= interval {
+        while (dropQueue > 0 || (pendingRewardDrops > 0 && !held)) && dropQueueClock >= interval {
             if let f = fallingCountProvider?(), f >= GameConstants.maxCoinsInFlight {
                 dropQueueClock = interval   // 等位置时不攒时间，空出来后一枚一枚接着放
                 return
             }
             dropQueueClock -= interval
-            let playerTurn = dropQueue > 0 && (pendingRewardDrops == 0 || !lastReleaseWasPlayer)
+            let playerTurn = dropQueue > 0 && (pendingRewardDrops == 0 || held || !lastReleaseWasPlayer)
             lastReleaseWasPlayer = playerTurn
             if playerTurn {
                 dropQueue -= 1
@@ -824,13 +826,21 @@ class GameState: ObservableObject {
             prizeHeld = GameConstants.jackpotPrizeCoins
         }
         onRewardTower(layers, withPrize ? (ultimateJackpotCount + 2) % 3 : nil)
+        return layers
+    }
+
+    /// 3D 场景把塔摆到台面上了：打出「N 层金币塔！」，金币雨放开
+    func towerPlaced(layers: Int) {
+        rewardHoldUntil = nil
         towerAnnouncement = layers
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { [weak self] in self?.towerAnnouncement = nil }
         HapticManager.shared.jackpot()
         AudioManager.shared.play(.winBig)
         AudioManager.shared.play(.cheer)
-        return layers
     }
+    /// 大奖以后先压住金币雨，等塔在干净的空隙里摆好再下（不然金币雨先把空隙填了，塔只能压在币上）。只在接了 3D 场景时才压
+    private(set) var rewardHoldUntil: Date?
+    private var rewardsHeld: Bool { rewardHoldUntil.map { Date() < $0 } ?? false }
 
     /// 正在选卡（整屏压暗）时先不摆塔，等选完再摆，不然「N 层金币塔」那行字会被选卡画面盖住。最多等 30 秒
     private func releaseRewardTowerWhenClear(tries: Int = 30) {
@@ -838,7 +848,7 @@ class GameState: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.releaseRewardTowerWhenClear(tries: tries - 1) }
             return
         }
-        releaseRewardTower()
+        if releaseRewardTower() == 0 { rewardHoldUntil = nil }      // 没摆成塔：金币雨照常下
     }
 
     /// 玩偶掉下台面（或者上次退出时它还在台面上）：押着的奖金全部排队落下
@@ -1099,6 +1109,7 @@ class GameState: ObservableObject {
         jackpotPool = GameConstants.jackpotSeed
         payReward(pay, source: .jackpot)
         // v14 币塔：庆祝画面一收，奖金里的一部分码成一座塔整座砸下来（其余照旧一枚一枚落）
+        if onRewardTower != nil { rewardHoldUntil = Date().addingTimeInterval(GameConstants.jackpotRainHold) }
         DispatchQueue.main.asyncAfter(deadline: .now() + GameConstants.jackpotTowerDelay) { [weak self] in self?.releaseRewardTowerWhenClear() }
         // 金额由 JACKPOT 爆炸画面显示（v11.7 去掉重复的飘字，两行 JACKPOT 叠在一起看不清）
         celebrate(jackpot: true)

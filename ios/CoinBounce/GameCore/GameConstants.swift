@@ -75,20 +75,21 @@ struct GameConstants {
     /// v11.7 投币队列上限（两批 10 枚）、同时下落的金币上限（快速连点不会一下子灌满、卡顿）
     static let maxQueuedDrops = 20
     static let maxCoinsInFlight = 12
-    /// v14 大奖币塔（hj 12-01）：6–9 层的金字塔——底下 3×3、中间 2×2、顶上 1 枚，每一段叠几层见 towerTierHeights。
-    /// 层数多，币数增加不多：6 层 28 枚、7 层 37 枚、8 层 41 枚、9 层 42 枚
+    /// v14 大奖币塔（hj 12-01）：6–9 层的金字塔，立在推板退到底时让出来的那条空隙里（直接踩在台面上，不压币堆）。
+    /// 空隙只有一个推板行程深，所以塔是「一堵墙」的形状：每层前后两排，最底下一层 5 枚宽，越往上越窄，正面看是阶梯形。
+    /// 各层多宽见 towerWidths；一共 6 层 40 枚、7 层 46 枚、8 层 52 枚、9 层 58 枚
     static let jackpotTowerLayerRange = 6...9
+    static let towerBaseWidth = 5, towerRows = 2
     /// 抽到 6、7、8、9 层的机会：40%、30%、20%、10%
     static func towerLayers(roll: Double) -> Int { roll < 0.4 ? 6 : roll < 0.7 ? 7 : roll < 0.9 ? 8 : 9 }
-    /// 三段各叠几层（从下往上：3×3、2×2、1）
-    static func towerTierHeights(layers: Int) -> [Int] {
-        let n = max(3, layers)
-        return [(n + 2) / 3, (n + 1) / 3, n / 3]
+    /// 每层几枚宽（从下往上）：从 5 均匀收到 1
+    static func towerWidths(layers: Int) -> [Int] {
+        let n = max(1, layers)
+        return (0..<n).map { max(1, towerBaseWidth - $0 * towerBaseWidth / n) }
     }
-    static func towerCoins(layers: Int) -> Int {
-        let h = towerTierHeights(layers: layers)
-        return 9 * h[0] + 4 * h[1] + h[2]
-    }
+    static func towerCoins(layers: Int) -> Int { towerRows * towerWidths(layers: layers).reduce(0, +) }
+    /// 大奖以后先压住金币雨多久（塔摆出来就放开；塔一直摆不出来，到点也放开）
+    static let jackpotRainHold = 14.0
     /// 塔顶玩偶押多少枚；庆祝画面开始后多久出现塔（画面 4 秒收起）
     static let jackpotPrizeCoins = 50
     static let jackpotTowerHasFigurine = true
