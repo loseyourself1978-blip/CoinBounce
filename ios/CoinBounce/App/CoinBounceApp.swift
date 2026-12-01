@@ -19,6 +19,12 @@ struct CoinBounceApp: App {
         WindowGroup {
             RootView()   // v12.1：先到大厅，再进推币机 / 轮盘
                 .statusBarHidden(true)   // v11.4 参考隐藏状态栏，JACKPOT 牌从屏幕最顶端开始
+                .task {
+                    // v14 内购：监听交易、拉商品；GameState 通过这个闭包知道是不是 VIP（测试宿主里不连商店）
+                    guard NSClassFromString("XCTestCase") == nil else { return }
+                    Store.shared.start()
+                    GameState.shared.isVIP = { Store.shared.isVIP }
+                }
         }
         .onChange(of: scenePhase) { phase in
             ScreenAwake.setAppActive(phase == .active)

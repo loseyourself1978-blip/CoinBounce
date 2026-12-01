@@ -744,8 +744,17 @@ class GameState: ObservableObject {
         canClaimAdReward(now: now) && availableCoins < GameConstants.adRewardCoinThreshold
     }
 
+    /// v14：买没买 VIP（App 启动时接到 Store 上；测试里可以替换）
+    var isVIP: () -> Bool = { false }
+
     /// 看广告领金币：播放激励广告，只有看完（SDK 发放奖励回调）才加金币
     func requestFreeCoins() {
+        // v14 VIP：不用看广告，直接到账（每天次数和冷却照旧）
+        if isVIP() {
+            guard adRewardsUsed(on: Date()) < GameConstants.adRewardDailyLimit, adRewardCooldownRemaining() == 0 else { return }
+            grantAdReward()
+            return
+        }
         guard canClaimAdReward(), adPresenter.isAdReady else { return }
         adPresenter.showRewardedAd { [weak self] in
             self?.grantAdReward()

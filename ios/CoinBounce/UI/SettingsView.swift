@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settingsStore: SettingsStore = .shared
     @ObservedObject var ads: AdsManager = .shared
+    @ObservedObject private var store = Store.shared
     @Environment(\.dismiss) private var dismiss
 
     private var versionText: String {
@@ -26,6 +27,37 @@ struct SettingsView: View {
                     Toggle(isOn: $settingsStore.settings.hapticsEnabled) {
                         Label("Vibration", systemImage: "iphone.radiowaves.left.and.right")
                     }
+                }
+
+                // v14 内购：VIP（不看广告直接领 +50、每日奖励翻倍）和恢复购买
+                Section("Shop") {
+                    if store.isVIP {
+                        Label("VIP is active", systemImage: "crown.fill")
+                    } else {
+                        Button {
+                            Task { await store.buy(Store.vipID) }
+                        } label: {
+                            HStack {
+                                Label("VIP: +50 without ads, double daily bonus", systemImage: "crown.fill")
+                                Spacer()
+                                Text(verbatim: store.price(Store.vipID) ?? "…").foregroundColor(.secondary)
+                            }
+                        }
+                        .disabled(store.busy || store.price(Store.vipID) == nil)
+                        .accessibilityIdentifier("buyVIP")
+                    }
+                    Button {
+                        Task { await store.restore() }
+                    } label: {
+                        Label("Restore Purchases", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(store.busy)
+                    if let e = store.lastError {
+                        Text(verbatim: e).font(.footnote).foregroundColor(.red)
+                    }
+                    Text("Coins are virtual and have no real-world value.")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
                 }
 
                 Section("Help & Privacy") {

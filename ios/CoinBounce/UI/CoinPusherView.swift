@@ -1216,7 +1216,8 @@ struct AdHUDButton: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let remaining = gameState.adRewardCooldownRemaining(now: context.date)
             let usedUp = gameState.adRewardsUsed(on: context.date) >= GameConstants.adRewardDailyLimit
-            let ready = ads.isAdReady && remaining == 0 && !usedUp
+            let vip = gameState.isVIP()
+            let ready = (vip || ads.isAdReady) && remaining == 0 && !usedUp
             let hint = ready && !gameState.adHintSeen
             Button {
                 AudioManager.shared.play(.buttonTap)
@@ -1230,7 +1231,7 @@ struct AdHUDButton: View {
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: remaining > 0 ? "clock.fill" : (ads.isAdReady ? "play.tv.fill" : "hourglass"))
+                    Image(systemName: remaining > 0 ? "clock.fill" : (vip ? "crown.fill" : (ads.isAdReady ? "play.tv.fill" : "hourglass")))
                         .font(.system(size: 15, weight: .black))
                         .foregroundColor(.white)
                     if remaining > 0 {

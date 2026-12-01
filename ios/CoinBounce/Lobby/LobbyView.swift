@@ -13,6 +13,8 @@ struct LobbyView: View {
     @State private var hallReady = false
     @State private var doorRects: [CGRect] = []
     @State private var signRect: CGRect = .zero
+    @ObservedObject private var store = Store.shared
+    @State private var showPiggyOffer = false
     @State private var bunnySpots: [(foot: CGPoint, height: CGFloat, mirrored: Bool)] = []
     /// 兔女郎怎么站（hj 11-29 要对比）：single = 现在这样左下角一个；doors = 每个门口一个；pair = 最前面左右各一个。-lobbyBunnies doors|pair
     enum BunnyMode: String { case single, doors, pair }
@@ -137,6 +139,22 @@ struct LobbyView: View {
         .overlay(FilmOverlay())
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $showHelp) { HelpView() }
+        .confirmationDialog(Text("Smash the piggy bank right now?"), isPresented: $showPiggyOffer, titleVisibility: .visible) {
+            Button {
+                Task {
+                    if await store.buy(Store.piggyID), let n = store.lastPiggyPayout {
+                        AudioManager.shared.play(.winBig)
+                        HapticManager.shared.jackpot()
+                        say(String(localized: "You broke the piggy bank: \(n) coins!"), pose: .cheer)
+                    }
+                }
+            } label: {
+                Text("Smash now for \(PiggyBank.shared.paidPayout) coins · \(store.price(Store.piggyID) ?? "")")
+            }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("Paying doubles the coins inside, with at least \(PiggyBank.paidMinimum). You can still break it for free once a day when it holds \(PiggyBank.minBreakCoins) or more.")
+        }
         .onReceive(MotionParallax.shared.$offset) { Lobby3DScene.shared.setTilt($0) }
         .onReceive(Timer.publish(every: 7, on: .main, in: .common).autoconnect()) { _ in greet() }
         .onAppear {
@@ -286,7 +304,7 @@ struct LobbyView: View {
     /// v13.5：每天第一次进大厅送 DailyBonus.coins 枚，兔女郎说一句（XCTest 里不发，免得改动测试的余额）
     private func dailyBonus() {
         guard NSClassFromString("XCTestCase") == nil, DailyBonus.shared.claimIfNew() else { return }
-        let n = DailyBonus.amount()
+        let n = DailyBonus.amount() * (Store.shared.isVIP ? 2 : 1)      // v14：VIP 每日奖励翻倍
         gameState.addCoins(n, source: .other)
         gameState.saveNow()
         switch Festival.current {
@@ -299,6 +317,8 @@ struct LobbyView: View {
     /// 存钱罐还不能砸的时候点了它：兔女郎讲规则，或者说今天砸过了
     private func piggyHint() {
         let bank = PiggyBank.shared
+        // 能买「马上砸罐」的时候先问要不要买；商品没拉到（没网、家长限制）就只讲规则
+        if store.price(Store.piggyID) != nil { showPiggyOffer = true; return }
         if bank.brokenToday() {
             say(String(localized: "You already broke the piggy bank today. It holds \(bank.coins) now. Come back tomorrow!"), pose: .blowKiss)
         } else {
