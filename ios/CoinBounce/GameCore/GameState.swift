@@ -786,6 +786,22 @@ class GameState: ObservableObject {
         pendingRewardDrops += total
     }
 
+    /// 3D 推币机接上后由它生成币塔（参数：几枚）
+    var onRewardTower: ((Int) -> Void)?
+    /// 从排队的奖励金币里拿出最多 jackpotTowerCoins 枚，一次码成塔放出去。没接 3D 场景、或者台面已经挤了就不放（还是一枚一枚落）
+    @discardableResult
+    func releaseRewardTower() -> Int {
+        guard let onRewardTower, !dropCrowded else { return 0 }
+        let n = min(GameConstants.jackpotTowerCoins, pendingRewardDrops)
+        guard n >= 6 else { return 0 }
+        pendingRewardDrops -= n
+        rewardDropsReleased += n
+        onRewardTower(n)
+        HapticManager.shared.jackpot()
+        AudioManager.shared.play(.bedDrop)
+        return n
+    }
+
     /// 放出一枚奖励金币：从顶部随机位置落下
     private func releaseRewardCoin() {
         pendingRewardDrops -= 1
@@ -1032,6 +1048,8 @@ class GameState: ObservableObject {
         GameCenter.shared.unlock(GameCenter.achFirstJackpot)
         jackpotPool = GameConstants.jackpotSeed
         payReward(pay, source: .jackpot)
+        // v14 币塔：庆祝画面一收，奖金里的一部分码成一座塔整座砸下来（其余照旧一枚一枚落）
+        DispatchQueue.main.asyncAfter(deadline: .now() + GameConstants.jackpotTowerDelay) { [weak self] in self?.releaseRewardTower() }
         // 金额由 JACKPOT 爆炸画面显示（v11.7 去掉重复的飘字，两行 JACKPOT 叠在一起看不清）
         celebrate(jackpot: true)
         spawnParticles(count: 200, x: layout.slotMachine.midX, y: layout.slotMachine.midY, colors: [.yellow, Color(red: 1.0, green: 0.84, blue: 0.0), .pink, .white])

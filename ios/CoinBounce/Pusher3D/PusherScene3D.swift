@@ -294,6 +294,7 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
     private func withCoins<T>(_ body: (inout [SCNNode]) -> T) -> T { coinLock.lock(); defer { coinLock.unlock() }; return body(&_coins) }
     /// 等待在渲染线程生成的下落金币（主线程投币时放进来）
     private var pendingSpawns: [(CGPoint, CGVector, Bool, Bool)] = []
+    private var pendingTower = 0
     private let coinGeometry: SCNCylinder
     /// v13.5 金币的其他深浅档（和 coinGeometry 同尺寸，见 coinShades）
     private var shadeGeometries: [SCNCylinder] = []
@@ -1052,6 +1053,37 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         spawnLock.unlock()
     }
 
+    /// v14 大奖币塔（12-01，调研里「整座塔塌下来」的爽点）：count 枚奖励金币码成靠在一起的三摞，从台面上方整座落下，砸在币堆上垮开。
+    /// 主线程调用时先记下，下一帧在渲染线程生成
+    func spawnCoinTower(count: Int) {
+        spawnLock.lock()
+        pendingTower += max(0, count)
+        spawnLock.unlock()
+    }
+
+    /// 币塔每一枚的位置：三摞靠在一起（品字形），立在推板前沿和台面前沿正中间，最下面一层离台面 dropHeight
+    static func towerPositions(count: Int, radius: Float, thickness: Float, centerZ: Float, dropHeight: Float) -> [SCNVector3] {
+        let r = radius * 1.04
+        let spots: [(Float, Float)] = [(-r, r * 0.58), (r, r * 0.58), (0, -r * 1.15)]
+        return (0..<max(0, count)).map { i in
+            let layer = i / 3, s = spots[i % 3]
+            return SCNVector3(s.0, dropHeight + thickness / 2 + Float(layer) * (thickness + 0.004), centerZ + s.1)
+        }
+    }
+
+    private func makeCoinTower(count: Int) {
+        let g = geo, c = config
+        let z = (max(g.pusherFrontExtendedZ, pusherFrontZ) + g.lipZ) / 2
+        for p in Self.towerPositions(count: count, radius: c.coinRadius, thickness: c.coinThickness, centerZ: z, dropHeight: c.coinRadius * 4.5) {
+            guard let node = addCoin(at: p) else { continue }
+            node.eulerAngles = SCNVector3Zero
+            node.physicsBody?.resetTransform()
+            node.physicsBody?.allowsResting = false
+            if let track = tracks[ObjectIdentifier(node)] { track.isReward = true }
+            rewardSpawned += 1
+        }
+    }
+
     @discardableResult
     func makeFallingCoin(atScreen s: CGPoint, screenVelocity v: CGVector, special: Bool, reward: Bool = false) -> SCNNode? {
         let g = geo
@@ -1215,7 +1247,10 @@ final class PusherScene3D: NSObject, SCNSceneRendererDelegate, SCNPhysicsContact
         pendingSpawns.removeAll()
         // 生成出来的金币马上算进下落中（下面 makeFallingCoin 之后、下一次物理回调之前，限流不会少算）
         fallingPublished += spawns.count
+        let tower = pendingTower
+        pendingTower = 0
         spawnLock.unlock()
+        if tower > 0 { makeCoinTower(count: tower) }
         for (s, v, special, reward) in spawns { makeFallingCoin(atScreen: s, screenVelocity: v, special: special, reward: reward) }
         updateBonusGate()
         if logsPhysicsStats {
