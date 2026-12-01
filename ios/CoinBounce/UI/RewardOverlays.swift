@@ -162,6 +162,7 @@ struct JackpotCelebrationView: View {
                     .foregroundStyle(LinearGradient(colors: [.white, ArtPalette.goldLight, ArtPalette.gold, .orange], startPoint: .top, endPoint: .bottom))
                     .shadow(color: ArtPalette.outline, radius: 0, x: 3, y: 4)
                     .shadow(color: .red.opacity(0.9), radius: 10)
+                    .fixedSize()        // 12-01：截分享图那一下会重新排版，没钉住大小的话「大奖！」被截成「大…」
                     .scaleEffect(slam)
                 CountingText(value: shown, prefix: "+")
                     .font(.system(size: 46, weight: .black, design: .rounded))

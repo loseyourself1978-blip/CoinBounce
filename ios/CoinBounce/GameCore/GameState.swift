@@ -499,6 +499,8 @@ class GameState: ObservableObject {
     /// 台面拥挤：放币间隔从 batchDropInterval 变成 crowdedDropInterval（带回差）
     private(set) var dropCrowded = false
     var currentDropInterval: Double { dropCrowded ? GameConstants.crowdedDropInterval : GameConstants.batchDropInterval }
+    /// 测试用：按现在的台面数量重新判断挤不挤
+    func refreshCrowdingForTesting() { updateDropCrowded() }
     private func updateDropCrowded() {
         // 正在下落的金币（最多 maxCoinsInFlight 枚）马上也会落到台面上，一起算
         guard let table = tableCountProvider?() else { dropCrowded = false; return }
@@ -806,10 +808,11 @@ class GameState: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: "pusher.prizeHeld") }
     }
     /// 从排队的奖励金币里拿出一座 6–9 层的塔和玩偶押的那一份，一次摆到台面上。返回塔的层数（0 = 没放）。
-    /// 没接 3D 场景、排队的不够、台面已经挤了，都不放（还是一枚一枚落）。上一个玩偶还没掉下去时只放塔、不放新玩偶
+    /// 没接 3D 场景、排队的不够，都不放（还是一枚一枚落）。上一个玩偶还没掉下去时只放塔、不放新玩偶
     @discardableResult
     func releaseRewardTower() -> Int {
-        guard let onRewardTower, !dropCrowded else { return 0 }
+        // 台面挤不挤都摆（12-01：hj 手机上台面一直是「挤」的状态，塔一次都没出来）。挤的时候只是后面一枚一枚落的那些放慢
+        guard let onRewardTower else { return 0 }
         let layers = GameConstants.towerLayers(roll: randomUnit())
         let coins = GameConstants.towerCoins(layers: layers)
         guard pendingRewardDrops >= coins else { return 0 }

@@ -181,6 +181,14 @@ final class BattleEffectsTests: XCTestCase {
         state.payReward(27, source: .jackpot)
         XCTAssertEqual(state.releaseRewardTower(), 0, "不够一座塔就不放")
         XCTAssertEqual(state.pendingRewardDrops, 27)
+        // 台面挤的时候（放币变慢）塔照样摆
+        state.clearRewardQueueForTesting()
+        state.payReward(100, source: .jackpot)
+        state.tableCountProvider = { GameConstants.crowdedThreshold + 20 }
+        defer { state.tableCountProvider = nil }
+        state.refreshCrowdingForTesting()
+        XCTAssertTrue(state.dropCrowded)
+        XCTAssertEqual(state.releaseRewardTower(), 6)
     }
 
     /// 金字塔：底下 3×3、中间 2×2、顶上 1 枚；同一层互相不重叠，上一段压在下一段四枚的交点上
