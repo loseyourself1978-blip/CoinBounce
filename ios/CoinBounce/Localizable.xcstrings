@@ -6375,6 +6375,29 @@
           }
         }
       }
+    },
+    "Buy %lld coins": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买 %lld 枚金币"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買 %lld 枚金幣"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メダル %lld 枚を購入"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

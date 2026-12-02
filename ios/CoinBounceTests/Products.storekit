@@ -12,6 +12,15 @@
       "type" : "Consumable"
     },
     {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "6841379999",
+      "localizations" : [ { "description" : "Keep playing: 500 coins right now.", "displayName" : "500 Coins", "locale" : "en_US" } ],
+      "productID" : "com.coinbounce.CoinBounce.coins500",
+      "referenceName" : "Coin Pack 500",
+      "type" : "Consumable"
+    },
+    {
       "displayPrice" : "2.99",
       "familyShareable" : false,
       "internalID" : "6841378042",

@@ -47,6 +47,45 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(store.deliver(productID: "com.example.unknown", revoked: false), "不认识的商品不发货")
     }
 
+    /// 补币包是消耗型：一笔交易发一次 500 枚；退款的那笔不发
+    func test_coinPackDelivery() {
+        let store = Store(defaults: defaults)
+        var delivered = 0
+        store.onCoinPackPurchased = { delivered += 1 }
+        XCTAssertTrue(store.deliver(productID: Store.coinsID, revoked: false))
+        XCTAssertTrue(store.deliver(productID: Store.coinsID, revoked: false))
+        XCTAssertFalse(store.deliver(productID: Store.coinsID, revoked: true))
+        XCTAssertEqual(delivered, 2)
+        XCTAssertEqual(store.coinPacksDelivered, 2)
+        XCTAssertEqual(Store.coinPackAmount, 500)
+        XCTAssertFalse(store.isVIP)
+    }
+
+    /// 补币包按钮什么时候出现：金币低于 10 出现；商品没拉到不出现；回到 30 以上收起；
+    /// 点了关闭以后，要等金币先回到 30 以上、再掉下来，才会再出现
+    func test_coinPackOffer_showsWhenLow_andRespectsDismiss() {
+        var o = CoinPackOfferState()
+        o.update(coins: 50, available: true)
+        XCTAssertFalse(o.visible)
+        o.update(coins: 9, available: false)
+        XCTAssertFalse(o.visible, "商品没拉到（没网）不出现")
+        o.update(coins: 9, available: true)
+        XCTAssertTrue(o.visible)
+        o.update(coins: 20, available: true)
+        XCTAssertTrue(o.visible, "10 到 30 之间不来回闪")
+        o.update(coins: 30, available: true)
+        XCTAssertFalse(o.visible)
+        o.update(coins: 3, available: true)
+        XCTAssertTrue(o.visible)
+        o.dismiss()
+        XCTAssertFalse(o.visible)
+        o.update(coins: 0, available: true)
+        XCTAssertFalse(o.visible, "关掉以后不缠着人")
+        o.update(coins: 40, available: true)
+        o.update(coins: 5, available: true)
+        XCTAssertTrue(o.visible, "金币回去过再掉下来，才再出现")
+    }
+
     /// VIP 是一次性的：买完就是 VIP，记在本机，重开 App 不用等商店回话；退款以后取消
     func test_vipDelivery_persists_andRefundRemovesIt() {
         let store = Store(defaults: defaults)

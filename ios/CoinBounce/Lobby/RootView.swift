@@ -55,6 +55,9 @@ struct RootView: View {
                 PachinkoView(onExit: { router.backToLobby() })
                     .transition(.asymmetric(insertion: .identity, removal: .opacity))
             }
+            // v14 补币包：金币快用完时从顶上滑下来（盖在所有画面上面，只有按钮本身接触摸）
+            CoinPackBanner()
+                .zIndex(5)
         }
         .animation(.easeInOut(duration: 0.25), value: router.screen)
     }

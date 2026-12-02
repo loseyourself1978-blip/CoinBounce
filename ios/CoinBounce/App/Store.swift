@@ -12,6 +12,9 @@ final class Store: ObservableObject {
     static let shared = Store()
     nonisolated static let vipID = "com.coinbounce.CoinBounce.premium"
     nonisolated static let piggyID = "com.coinbounce.CoinBounce.piggybreak"
+    /// v14 补币包（12-02，市场调研里「关键时刻」的小额内购）：金币快用完时出现，500 枚直接到账
+    nonisolated static let coinsID = "com.coinbounce.CoinBounce.coins500"
+    nonisolated static let coinPackAmount = 500
     nonisolated static let vipKey = "CoinBounce.Store.vip"
 
     @Published private(set) var products: [String: Product] = [:]
@@ -25,6 +28,13 @@ final class Store: ObservableObject {
     private var updates: Task<Void, Never>?
     /// 砸存钱罐买成了：发金币（返回到账几枚）
     var onPiggyPurchased: () -> Int = { PiggyBank.shared.paidBreak() }
+    /// 补币包买成了：发金币
+    var onCoinPackPurchased: () -> Void = {
+        GameState.shared.addCoins(Store.coinPackAmount, source: .other)
+        GameState.shared.saveNow()
+    }
+    /// 买成的补币包个数（界面上据此飘字、收起按钮）
+    @Published private(set) var coinPacksDelivered = 0
     /// 最近一次付费砸罐到账几枚（界面上飘字用）
     @Published private(set) var lastPiggyPayout: Int?
 
@@ -43,7 +53,7 @@ final class Store: ObservableObject {
     }
 
     func loadProducts() async {
-        guard let list = try? await Product.products(for: [Self.vipID, Self.piggyID]) else { return }
+        guard let list = try? await Product.products(for: [Self.vipID, Self.piggyID, Self.coinsID]) else { return }
         products = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
     }
 
@@ -112,6 +122,11 @@ final class Store: ObservableObject {
         case Self.piggyID:
             guard !revoked else { return false }
             lastPiggyPayout = onPiggyPurchased()
+            return true
+        case Self.coinsID:
+            guard !revoked else { return false }
+            onCoinPackPurchased()
+            coinPacksDelivered += 1
             return true
         default:
             return false
