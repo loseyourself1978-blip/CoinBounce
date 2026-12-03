@@ -18,9 +18,12 @@ struct RootView: View {
                 VStack {
                     Spacer()
                     HStack {
-                        LobbyBackButton { router.backToLobby() }
-                            .padding(.leading, 10)
-                            .padding(.bottom, 14)
+                        VStack(spacing: 10) {
+                            SideGuardButton()       // v14 侧边护栏（没开也没拉到价格时不显示）
+                            LobbyBackButton { router.backToLobby() }
+                        }
+                        .padding(.leading, 10)
+                        .padding(.bottom, 14)
                         Spacer()
                     }
                 }

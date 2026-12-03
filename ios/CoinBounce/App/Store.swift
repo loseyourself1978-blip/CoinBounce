@@ -15,6 +15,11 @@ final class Store: ObservableObject {
     /// v14 补币包（12-02，市场调研里「关键时刻」的小额内购）：金币快用完时出现，500 枚直接到账
     nonisolated static let coinsID = "com.coinbounce.CoinBounce.coins500"
     nonisolated static let coinPackAmount = 500
+    /// v14 侧边护栏（12-03，hj 批准）：买一次管 24 小时，这期间推币机两侧掉下去的金币也算玩家的（平时不算，约占 7%–16%）。
+    /// 再买是在剩余时间上往后加 24 小时
+    nonisolated static let sideGuardID = "com.coinbounce.CoinBounce.sideguard"
+    nonisolated static let sideGuardDuration: TimeInterval = 24 * 3600
+    nonisolated static let sideGuardKey = "CoinBounce.Store.sideGuardUntil"
     nonisolated static let vipKey = "CoinBounce.Store.vip"
 
     @Published private(set) var products: [String: Product] = [:]
@@ -33,6 +38,17 @@ final class Store: ObservableObject {
         GameState.shared.addCoins(Store.coinPackAmount, source: .other)
         GameState.shared.saveNow()
     }
+    /// 侧边护栏管到什么时候（nil = 没买过或早就过期）
+    @Published private(set) var sideGuardUntil: Date?
+    func sideGuardActive(now: Date = Date()) -> Bool { (sideGuardUntil ?? .distantPast) > now }
+    /// 还剩多少秒（0 = 没开）
+    func sideGuardRemaining(now: Date = Date()) -> TimeInterval { max(0, (sideGuardUntil ?? .distantPast).timeIntervalSince(now)) }
+    /// 买了一次：没开着就从现在起 24 小时，开着就在原来的到期时间上再加 24 小时
+    nonisolated static func extendedGuard(until: Date?, now: Date) -> Date {
+        max(now, until ?? now).addingTimeInterval(sideGuardDuration)
+    }
+    /// 现在几点（测试里可以替换）
+    var now: () -> Date = { Date() }
     /// 买成的补币包个数（界面上据此飘字、收起按钮）
     @Published private(set) var coinPacksDelivered = 0
     /// 最近一次付费砸罐到账几枚（界面上飘字用）
@@ -41,6 +57,8 @@ final class Store: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         isVIP = defaults.bool(forKey: Self.vipKey)
+        let t = defaults.double(forKey: Self.sideGuardKey)
+        sideGuardUntil = t > 0 ? Date(timeIntervalSince1970: t) : nil
     }
 
     /// 启动时调一次：监听交易（包括家人同意、退款、别的设备上买的）、拉商品、核对权益
@@ -53,7 +71,7 @@ final class Store: ObservableObject {
     }
 
     func loadProducts() async {
-        guard let list = try? await Product.products(for: [Self.vipID, Self.piggyID, Self.coinsID]) else { return }
+        guard let list = try? await Product.products(for: [Self.vipID, Self.piggyID, Self.coinsID, Self.sideGuardID]) else { return }
         products = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
     }
 
@@ -122,6 +140,12 @@ final class Store: ObservableObject {
         case Self.piggyID:
             guard !revoked else { return false }
             lastPiggyPayout = onPiggyPurchased()
+            return true
+        case Self.sideGuardID:
+            guard !revoked else { return false }
+            let until = Self.extendedGuard(until: sideGuardUntil, now: now())
+            sideGuardUntil = until
+            defaults.set(until.timeIntervalSince1970, forKey: Self.sideGuardKey)
             return true
         case Self.coinsID:
             guard !revoked else { return false }

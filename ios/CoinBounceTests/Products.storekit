@@ -21,7 +21,16 @@
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "2.99",
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "6842228872",
+      "localizations" : [ { "description" : "Coins that fall off the sides count for 24 hours.", "displayName" : "Side Guard 24 Hours", "locale" : "en_US" } ],
+      "productID" : "com.coinbounce.CoinBounce.sideguard",
+      "referenceName" : "Side Guard 24h",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "4.99",
       "familyShareable" : false,
       "internalID" : "6841378042",
       "localizations" : [ { "description" : "+50 coins without ads. Double daily bonus.", "displayName" : "VIP Pass", "locale" : "en_US" } ],

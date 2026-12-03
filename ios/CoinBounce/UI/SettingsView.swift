@@ -46,6 +46,11 @@ struct SettingsView: View {
                         .disabled(store.busy || store.price(Store.vipID) == nil)
                         .accessibilityIdentifier("buyVIP")
                     }
+                    if store.sideGuardActive() {
+                        Label {
+                            Text(verbatim: String(localized: "Side Guard is on · \(SideGuardButton.clock(store.sideGuardRemaining())) left"))
+                        } icon: { Image(systemName: "shield.lefthalf.filled") }
+                    }
                     Button {
                         Task { await store.restore() }
                     } label: {

@@ -308,6 +308,10 @@ struct CoinPusherView: View {
             }
             .frame(width: sw, height: sh)
             .animation(.easeOut(duration: 0.25), value: gameState.showJackpotExplosion)
+            .onReceive(Store.shared.$sideGuardUntil) { until in PusherScene3D.sideDropsPay = (until ?? .distantPast) > Date() }
+            .onReceive(Timer.publish(every: 20, on: .main, in: .common).autoconnect()) { _ in
+                PusherScene3D.sideDropsPay = Store.shared.sideGuardActive()      // 到期了就关掉
+            }
             .animation(.spring(response: 0.3, dampingFraction: 0.55), value: gameState.towerAnnouncement)
             .animation(.spring(response: 0.35, dampingFraction: 0.7), value: jackpotShare)
             // v13.7：JACKPOT 演出里数字滚完后截图；演出结束后亮 8 秒「分享」按钮（只对 100 枚以上的大奖）
@@ -361,6 +365,8 @@ struct CoinPusherView: View {
                 }
                 pusher3D.onPrizeDropped = { _ in gameState.prizeDropped() }
                 pusher3D.onTowerPlaced = { layers in gameState.towerPlaced(layers: layers) }
+                // v14 侧边护栏：开着的时候两侧掉下去的金币也入账
+                PusherScene3D.sideDropsPay = Store.shared.sideGuardActive()
                 // 上次退出时玩偶还在台面上：押着的奖金现在还回来
                 if !pusher3D.hasPrize { gameState.prizeDropped() }
                 gameState.onPauseChanged = { [pusher3D] paused in pusher3D.setPaused(paused) }

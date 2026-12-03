@@ -86,6 +86,30 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(o.visible, "金币回去过再掉下来，才再出现")
     }
 
+    /// 侧边护栏：买一次管 24 小时；开着再买是在到期时间上再加 24 小时；过期以后再买从现在算；记在本机；退款的那笔不算
+    func test_sideGuard_extends_expires_persists() {
+        let store = Store(defaults: defaults)
+        var clock = Date(timeIntervalSince1970: 1_800_000_000)
+        store.now = { clock }
+        XCTAssertFalse(store.sideGuardActive(now: clock))
+        XCTAssertEqual(store.sideGuardRemaining(now: clock), 0)
+        XCTAssertTrue(store.deliver(productID: Store.sideGuardID, revoked: false))
+        XCTAssertTrue(store.sideGuardActive(now: clock))
+        XCTAssertEqual(store.sideGuardRemaining(now: clock), 24 * 3600, accuracy: 0.5)
+        clock += 3600
+        XCTAssertTrue(store.deliver(productID: Store.sideGuardID, revoked: false))
+        XCTAssertEqual(store.sideGuardRemaining(now: clock), 47 * 3600, accuracy: 0.5, "在剩下的 23 小时上再加 24 小时")
+        XCTAssertFalse(store.deliver(productID: Store.sideGuardID, revoked: true))
+        XCTAssertEqual(store.sideGuardRemaining(now: clock), 47 * 3600, accuracy: 0.5)
+        XCTAssertTrue(Store(defaults: defaults).sideGuardActive(now: clock), "重开 App 还在")
+        clock += 48 * 3600
+        XCTAssertFalse(store.sideGuardActive(now: clock), "过期")
+        XCTAssertTrue(store.deliver(productID: Store.sideGuardID, revoked: false))
+        XCTAssertEqual(store.sideGuardRemaining(now: clock), 24 * 3600, accuracy: 0.5, "过期以后再买从现在算")
+        XCTAssertEqual(SideGuardButton.clock(47 * 3600 + 5 * 60), "47:05")
+        XCTAssertEqual(SideGuardButton.clock(125), "2:05")
+    }
+
     /// VIP 是一次性的：买完就是 VIP，记在本机，重开 App 不用等商店回话；退款以后取消
     func test_vipDelivery_persists_andRefundRemovesIt() {
         let store = Store(defaults: defaults)

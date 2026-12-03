@@ -6398,6 +6398,98 @@
           }
         }
       }
+    },
+    "Side Guard": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "侧边护栏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "側邊護欄"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドガード"
+          }
+        }
+      }
+    },
+    "Turn on for 24 hours · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启 24 小时 · %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 24 小時 · %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 時間オン · %@"
+          }
+        }
+      }
+    },
+    "Side Guard is on · %@ left": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "侧边护栏已开启 · 还剩 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "側邊護欄已開啟 · 還剩 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドガード有効 · 残り %@"
+          }
+        }
+      }
+    },
+    "Normally coins that fall off the left and right sides are lost. With Side Guard on, they count as yours for 24 hours. Buying again adds another 24 hours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平时从左右两侧掉下去的金币不算。开启侧边护栏后的 24 小时内，它们也算你的。再买一次会再加 24 小时。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平時從左右兩側掉下去的金幣不算。開啟側邊護欄後的 24 小時內，它們也算你的。再買一次會再加 24 小時。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんは左右の横に落ちたメダルは獲得できません。サイドガードをオンにすると 24 時間は獲得できます。もう一度買うとさらに 24 時間延長。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
