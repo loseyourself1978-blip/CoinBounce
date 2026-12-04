@@ -361,7 +361,7 @@ final class Lobby3DScene: NSObject, SCNSceneRendererDelegate {
         box(w + 0.14, h + 0.14, 0.1, at: SCNVector3(0, 0, -0.04), gold, chamfer: 0.1, into: sign)
         // 字：金色的大标题 + 粉色的小标题（自己发光，泛光会把它晕开）
         let text = SCNNode(geometry: SCNPlane(width: CGFloat(w - 0.3), height: CGFloat(h - 0.3)))
-        let img = Self.signTexture(title: String(localized: "COIN BOUNCE"), subtitle: String(localized: "CASINO"))
+        let img = Self.signTexture(title: String(localized: "COIN WARRIOR"), subtitle: String(localized: "CASINO"))
         let tm = SCNMaterial()
         tm.lightingModel = .constant
         tm.diffuse.contents = img

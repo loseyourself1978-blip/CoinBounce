@@ -413,7 +413,7 @@ struct LobbySign: View {
                     }
                 }
                 VStack(spacing: 0) {
-                    Text("COIN BOUNCE")
+                    Text("COIN WARRIOR")
                         .font(.system(size: h * 0.36, weight: .black, design: .rounded))
                         .foregroundStyle(LinearGradient(colors: [Color.white, ArtPalette.goldLight, ArtPalette.gold], startPoint: .top, endPoint: .bottom))
                         .specularSweep()

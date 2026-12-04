@@ -1227,7 +1227,7 @@
         }
       }
     },
-    "COIN BOUNCE": {
+    "COIN WARRIOR": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -1245,7 +1245,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コインバウンス"
+            "value": "コインウォリアー"
           }
         }
       }

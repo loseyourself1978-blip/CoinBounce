@@ -54,7 +54,7 @@ enum ShareCard {
                 text(festival == .christmas ? String(localized: "Merry Christmas!") : String(localized: "Happy New Year!"), 46, 60, .black, gold)
             }
             text(machine, 1150, 46, .heavy, .white)
-            text(String(localized: "COIN BOUNCE"), 1212, 58, .black, gold)
+            text(String(localized: "COIN WARRIOR"), 1212, 58, .black, gold)
             text(String(localized: "Free on the App Store"), 1288, 34, .semibold, UIColor.white.withAlphaComponent(0.85))
         }
     }

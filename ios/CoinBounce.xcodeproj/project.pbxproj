@@ -969,7 +969,7 @@
 				DEVELOPMENT_TEAM = BZJWQJ352K;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CoinBounce/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Coin Bounce";
+				INFOPLIST_KEY_CFBundleDisplayName = "Coin Warrior";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -997,7 +997,7 @@
 				DEVELOPMENT_TEAM = BZJWQJ352K;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CoinBounce/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Coin Bounce";
+				INFOPLIST_KEY_CFBundleDisplayName = "Coin Warrior";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;

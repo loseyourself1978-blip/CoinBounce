@@ -65,7 +65,7 @@ final class LocalizationTests: XCTestCase {
                 XCTAssertNotNil(value(strings[key], lang), "\(key) 缺少 \(lang)")
             }
         }
-        XCTAssertEqual(value(strings["CFBundleDisplayName"], "en"), "Coin Bounce")
+        XCTAssertEqual(value(strings["CFBundleDisplayName"], "en"), "Coin Warrior")   // 12-04：App Store 上有别家的「Coin Bounce!」，英文、日文改叫 Coin Warrior（= 金币勇士）
         XCTAssertEqual(value(strings["CFBundleDisplayName"], "zh-Hans"), "金币勇士大闯关")
     }
 
