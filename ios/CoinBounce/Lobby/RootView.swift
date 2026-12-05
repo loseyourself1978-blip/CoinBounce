@@ -61,6 +61,9 @@ struct RootView: View {
             // v14 补币包：金币快用完时从顶上滑下来（盖在所有画面上面，只有按钮本身接触摸）
             CoinPackBanner()
                 .zIndex(5)
+            // v15 图鉴：拿到新卡时顶上弹一下
+            AlbumToast()
+                .zIndex(6)
         }
         .animation(.easeInOut(duration: 0.25), value: router.screen)
     }

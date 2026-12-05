@@ -175,7 +175,7 @@ final class RampTableGame: ObservableObject {
         let out = rules.add(e, at: scene.clock)
         let base = out.completed == nil ? out.points : out.points - RampTableRules.missionReward
         switch e {
-        case .dropsComplete: show(String(localized: "JACKPOT +\(base)"), big: true)
+        case .dropsComplete: show(String(localized: "JACKPOT +\(base)"), big: true); PrizeAlbum.shared.collect(.pharaoh)
         case .ramp: show(rules.rampCombo > 1 ? String(localized: "RAMP ×\(rules.rampCombo) +\(base)") : String(localized: "RAMP +\(base)"))
         case .hole: show(String(localized: "VORTEX +\(base)"))
         case .target, .drop: if base > 0 { show("+\(base)") }

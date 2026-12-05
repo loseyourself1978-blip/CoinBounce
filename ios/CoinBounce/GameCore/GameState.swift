@@ -657,6 +657,7 @@ class GameState: ObservableObject {
     /// BOSS 被打倒：发奖（+50 照常变成金币从顶部落下），播 K.O. 过场；过场进入「复位」时 BOSS 满血复活
     private func bossKnockedOut(now: Date = Date()) {
         bossDefeatedCount += 1
+        PrizeAlbum.shared.bossDefeated(total: bossDefeatedCount)
         payReward(GameConstants.bossKOReward, source: .boss)
         HapticManager.shared.bigWin()
         koSequenceStart = now
@@ -1115,6 +1116,7 @@ class GameState: ObservableObject {
         jackpotExplosionAmount = pay
         GameCenter.shared.report(pay, to: GameCenter.pusherBiggestJackpot)
         GameCenter.shared.unlock(GameCenter.achFirstJackpot)
+        PrizeAlbum.shared.collect(.queen)
         jackpotPool = GameConstants.jackpotSeed
         payReward(pay, source: .jackpot)
         // v14 币塔：庆祝画面一收，奖金里的一部分码成一座塔整座砸下来（其余照旧一枚一枚落）

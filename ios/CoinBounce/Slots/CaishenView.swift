@@ -442,6 +442,7 @@ struct CaishenView: View {
         GameCenter.shared.report(amount, to: GameCenter.slotsBiggestWin)
         GameCenter.shared.bigWin(onMachine: theme.rawValue)
         if grand { GameCenter.shared.unlock(GameCenter.achGrand) }
+        PrizeAlbum.shared.collect(AlbumCard.slots(theme: theme, tier: tier))
         punchIn()
         flash = 0.75
         withAnimation(.easeOut(duration: 0.45)) { flash = 0 }

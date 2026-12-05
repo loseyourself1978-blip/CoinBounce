@@ -1332,6 +1332,8 @@ struct CoinBalanceView: View {
             Text("\(coins)")
                 .font(.system(size: height * 0.62, weight: .black, design: .rounded))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)   // 框窄的时候把数字缩小，不要变成「1…」
                 .foregroundColor(.white)
                 .contentTransition(.numericText())
                 .animation(.easeOut(duration: 0.35), value: coins)

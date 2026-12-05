@@ -15,6 +15,7 @@ struct LobbyView: View {
     @State private var signRect: CGRect = .zero
     @ObservedObject private var store = Store.shared
     @State private var showPiggyOffer = false
+    @State private var showAlbum = false
     @State private var bunnySpots: [(foot: CGPoint, height: CGFloat, mirrored: Bool)] = []
     /// 兔女郎怎么站（hj 11-29 要对比）：single = 现在这样左下角一个；doors = 每个门口一个；pair = 最前面左右各一个。-lobbyBunnies doors|pair
     enum BunnyMode: String { case single, doors, pair }
@@ -137,6 +138,9 @@ struct LobbyView: View {
         }
         .overlay(FestivalOverlay(festival: Festival.current))
         .overlay(FilmOverlay())
+        .overlay {
+            if showAlbum { PrizeAlbumSheet { withAnimation(.easeIn(duration: 0.15)) { showAlbum = false } }.transition(.opacity) }
+        }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $showHelp) { HelpView() }
         .confirmationDialog(Text("Smash the piggy bank right now?"), isPresented: $showPiggyOffer, titleVisibility: .visible) {
@@ -169,6 +173,11 @@ struct LobbyView: View {
             // 量首次进入时间：-debugEnterPachinkoAfter 5 → 5 秒后自动进弹子机
             let args = ProcessInfo.processInfo.arguments
             // -debugOpenSettings：直接打开设置（截商店那一栏的图用）
+            PrizeAlbum.shared.visit(festival: Festival.current)
+            if let i = args.firstIndex(of: "-debugAlbumCards"), i + 1 < args.count, let n = Int(args[i + 1]) {
+                PrizeAlbum.shared.collect(Array(AlbumCard.allCases.prefix(n)))
+            }
+            if args.contains("-debugOpenAlbum") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { showAlbum = true } }
             if args.contains("-debugOpenSettings") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { showSettings = true } }
             // -lobbyBunnyCycle：每 0.6 秒换一句话、换一个动作（逐帧检查换动作时有没有重影）
             if args.contains("-lobbyBunnyCycle") {
@@ -268,14 +277,19 @@ struct LobbyView: View {
 
     /// v12.6：余额框的宽度按屏幕算（SE 上固定 150 会把顶栏撑出屏幕，整个大厅跟着偏到右边）
     private func topBar(width: CGFloat) -> some View {
-        let fixed: CGFloat = (ads.adsEnabled ? AdHUDButton.size.width + 8 : 0) + 30 + 30 + 16 + 32 + 8 + 6   // v13.8：多了奖杯按钮
-        return HStack(spacing: 8) {
-            CoinBalanceView(coins: gameState.availableCoins, height: 30, width: max(90, min(150, width - fixed)))
+        // 顶栏从左到右：余额、（广告按钮）、图鉴、奖杯、帮助、设置。窄屏把间距收小，余额框让出位置（v15 多了图鉴按钮）
+        let gap: CGFloat = width < 380 ? 5 : 8
+        let buttons: CGFloat = 32 + 32 + 30 + 30
+        let fixed: CGFloat = (ads.adsEnabled ? AdHUDButton.size.width + gap : 0) + buttons + gap * 4
+        return HStack(spacing: gap) {
+            CoinBalanceView(coins: gameState.availableCoins, height: 30, width: max(84, min(150, width - fixed)))
             Spacer(minLength: 0)
             if ads.adsEnabled {
                 AdHUDButton(ads: ads, gameState: gameState, showUnavailableHint: $showAdUnavailableHint)
                     .frame(width: AdHUDButton.size.width, height: AdHUDButton.size.height)
             }
+            // v15 奖品图鉴（底下那一排放不下第三个按钮，放顶栏）
+            PrizeAlbumButton { withAnimation(.easeOut(duration: 0.2)) { showAlbum = true } }
             // v13.8 排行榜（Game Center）
             Button { GameCenter.shared.showLeaderboards() } label: {
                 Image(systemName: "trophy.fill")
