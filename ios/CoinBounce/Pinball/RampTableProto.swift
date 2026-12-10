@@ -573,6 +573,10 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         clock += Double(dt)
         let time = clock
 
+        #if DEBUG
+        // 调试：-protoMultiball 一直保持三个球在台面上（录宣传视频用，不出大奖字样）
+        if args.contains("-protoMultiball"), balls.count < 3, time > 2 { pendingMultiball = true }
+        #endif
         // 多球大奖：再放两个球，从拱顶下面掉进蘑菇柱区
         if pendingMultiball {
             pendingMultiball = false

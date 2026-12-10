@@ -322,6 +322,10 @@ class GameState: ObservableObject {
         jackpotPool = max(GameConstants.jackpotSeed, data.jackpotPool ?? GameConstants.jackpotSeed)
         adHintSeen = data.adHintSeen ?? false
         pendingRewardDrops = max(0, data.pendingRewardDrops ?? 0)
+        #if DEBUG
+        // 调试：-debugClearRewards 清掉排队中的奖励金币（录视频时强制大奖攒下的）
+        if ProcessInfo.processInfo.arguments.contains("-debugClearRewards") { pendingRewardDrops = 0 }
+        #endif
         showTutorialArrow = !data.hasDroppedFirstCoin
     }
 
