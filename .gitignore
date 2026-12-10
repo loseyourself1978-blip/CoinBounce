@@ -43,3 +43,4 @@ overlay_frames/
 参考素材/
 视频对比*/
 ios/build_*/
+ios/GoogleService-Info.plist

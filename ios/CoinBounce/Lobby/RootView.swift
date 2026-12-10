@@ -7,6 +7,12 @@ struct RootView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+                .onOpenURL { url in
+                    // v1.2.1：App Store 活动卡片等链接（coinwarrior://…）
+                    guard let target = DeepLink.screen(for: url), AppRouter.isAvailable(target) else { return }
+                    Track.deepLink(target.rawValue)
+                    router.open(target)
+                }
             if router.pusherMounted {
                 CoinPusherView()
                     .opacity(router.screen == .pusher ? 1 : 0)

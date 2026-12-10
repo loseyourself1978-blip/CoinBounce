@@ -773,6 +773,7 @@ class GameState: ObservableObject {
         adRewardDay = GameState.dayKey(for: now)
         adRewardsClaimed = used + 1
         lastAdRewardAt = now
+        Track.adRewardedWatch(creditAdRewardDirectly ? "lobby" : "pusher")
         if creditAdRewardDirectly {
             addCoins(GameConstants.adRewardCoins, source: .ad)
         } else {

@@ -21,6 +21,7 @@ final class AppRouter: ObservableObject {
         guard target != screen else { return }
         screen = target
         if target == .pusher { pusherMounted = true }
+        if target != .lobby { Track.gameOpen(target.rawValue) }
         apply()
     }
 

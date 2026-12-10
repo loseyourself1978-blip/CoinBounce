@@ -32,6 +32,7 @@
 		53E26B2916F98BAEEBF01912 /* PachinkoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA22958088F526918E564A6 /* PachinkoView.swift */; };
 		551D53120C98B6BC03E2CEB4 /* PachinkoSimulator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F006C168AA7011D0B5B7BB8C /* PachinkoSimulator.swift */; };
 		5877996F51E215FAFCB0E4B4 /* SideGuardButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942A02DD4E1C6B1907414F5F /* SideGuardButton.swift */; };
+		5B1E4C407DD97E3F702A8F42 /* TrackDeepLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34C4B4302D48FD65B6863A5 /* TrackDeepLinkTests.swift */; };
 		60178DF6F82CA9C65E0BD365 /* SlotsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6E520CCE4903CFD956E323 /* SlotsTests.swift */; };
 		638284282E92AF2CFDB16C4C /* Festival.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E1DAFBFC2A86117243EE97 /* Festival.swift */; };
 		65FA3E4A25D0F235F756506D /* RampTableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15697BC7766D6A71816F308B /* RampTableTests.swift */; };
@@ -43,15 +44,18 @@
 		78F936A1CDA0E1E0342E482E /* CaishenGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9FBF4D8D96DEE0AFC059038 /* CaishenGame.swift */; };
 		7CB20CEDABF6EE2B7D6731A8 /* Icon3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = D46437215F0A7ED0248FC3F7 /* Icon3D.swift */; };
 		8000D58EC614E15DC4C29798 /* ShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D699E467F9447BF3A79663 /* ShareCard.swift */; };
+		81E25EEED2DC9177CAAB54D0 /* Track.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55CA341B751F3C642D569D58 /* Track.swift */; };
 		84D24F6E668F2F6F9E6EEE87 /* SlotsGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259FCAFDED30AC92645ED110 /* SlotsGame.swift */; };
 		85DDBB635E9A641A32140D6C /* CaishenGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9FBF4D8D96DEE0AFC059038 /* CaishenGame.swift */; };
 		87AA804587217EFE94073D26 /* PachinkoConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = E30FB1E61D1F7A429D4B536B /* PachinkoConstants.swift */; };
 		890DD12E452D2E48F1992533 /* PiggyBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = B61038316FDF4224E4B80FC5 /* PiggyBank.swift */; };
 		8CFAB628C4309A6D70DD4C96 /* PinballGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A80A0461A30A3992F5749FF /* PinballGame.swift */; };
+		8EB5E6E5E54025878EF9F6D8 /* DeepLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6DF23FCA71B9EDC7DB26FE0 /* DeepLink.swift */; };
 		8F0057FC905F3A2898D27996 /* RouletteWheel3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00070213C92112D1B11410E9 /* RouletteWheel3D.swift */; };
 		8F82E9270F4CF5D68C3589EC /* sfx_pk_nail_3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 55691F210487D05250F8F86D /* sfx_pk_nail_3.wav */; };
 		99560B1CF2D3B9A12B6244C8 /* PinballTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B58D87155C2F1917DBB3D8 /* PinballTests.swift */; };
 		9BF8197CDBE42168D3F594DD /* RampTableRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FD7975E7996C3B63111AD7C /* RampTableRules.swift */; };
+		9C4080BD9C72B1918D3B1D7A /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A43E685F27383934BD849667 /* FirebaseAnalytics */; };
 		A0A79905C9F9164917CCF72E /* sfx_pk_start.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1E437F0B110E73380F71621E /* sfx_pk_start.wav */; };
 		AB2D286DB00CADCF8543F1BC /* CaishenMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D249B1492E6A97B3A58EDDB /* CaishenMath.swift */; };
 		AD80C62908E864CA28E4919C /* sfx_pk_reach.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7FAF6779E27419A23B922DE4 /* sfx_pk_reach.wav */; };
@@ -173,6 +177,7 @@
 		53957C1184C5CC3DA6685EBA /* Products.storekit */ = {isa = PBXFileReference; includeInIndex = 1; path = Products.storekit; sourceTree = "<group>"; };
 		554EE2EE9D98A71F95DCABAF /* CaishenArt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CaishenArt.swift; path = CaishenArt.swift; sourceTree = "<group>"; };
 		55691F210487D05250F8F86D /* sfx_pk_nail_3.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_pk_nail_3.wav; sourceTree = "<group>"; };
+		55CA341B751F3C642D569D58 /* Track.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Track.swift; sourceTree = "<group>"; };
 		58FE18A1DB092C83A3CF8598 /* CaishenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CaishenTests.swift; sourceTree = "<group>"; };
 		5A80A0461A30A3992F5749FF /* PinballGame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PinballGame.swift; sourceTree = "<group>"; };
 		5D249B1492E6A97B3A58EDDB /* CaishenMath.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CaishenMath.swift; sourceTree = "<group>"; };
@@ -191,6 +196,7 @@
 		942A02DD4E1C6B1907414F5F /* SideGuardButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SideGuardButton.swift; sourceTree = "<group>"; };
 		9CD7704557FE7D86E3DF6A15 /* sfx_pk_launch.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_pk_launch.wav; sourceTree = "<group>"; };
 		9FDACF94A05A4C256E1C0D07 /* sfx_pk_nail_1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_pk_nail_1.wav; sourceTree = "<group>"; };
+		A6DF23FCA71B9EDC7DB26FE0 /* DeepLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeepLink.swift; sourceTree = "<group>"; };
 		B1A1AAAB2C00000200000001 /* CoinBounceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinBounceTests.swift; sourceTree = "<group>"; };
 		B1A1AAAF2C00000200000001 /* CoinBounceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoinBounceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1A1BB022C00000300000001 /* HapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticManager.swift; sourceTree = "<group>"; };
@@ -205,6 +211,7 @@
 		B1A1E1E62C00000100000003 /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
 		B1A1E1F02C00000100000008 /* CoinPusherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinPusherView.swift; sourceTree = "<group>"; };
 		B1A1E1F22C00000100000009 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B34C4B4302D48FD65B6863A5 /* TrackDeepLinkTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrackDeepLinkTests.swift; sourceTree = "<group>"; };
 		B61038316FDF4224E4B80FC5 /* PiggyBank.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PiggyBank.swift; sourceTree = "<group>"; };
 		B9B58D87155C2F1917DBB3D8 /* PinballTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PinballTests.swift; sourceTree = "<group>"; };
 		C010872C092B094220E8C0C7 /* sfx_bed_drop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_bed_drop.wav; sourceTree = "<group>"; };
@@ -296,6 +303,7 @@
 			files = (
 				C0A0D5000000000000000005 /* GoogleMobileAds in Frameworks */,
 				C0A0D5000000000000000006 /* GoogleUserMessagingPlatform in Frameworks */,
+				9C4080BD9C72B1918D3B1D7A /* FirebaseAnalytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -378,6 +386,7 @@
 				74E9B4181DBFAB89A1877FAF /* PiggyBankTests.swift */,
 				D8057EA53D19FBB4B17B68AB /* StoreTests.swift */,
 				53957C1184C5CC3DA6685EBA /* Products.storekit */,
+				B34C4B4302D48FD65B6863A5 /* TrackDeepLinkTests.swift */,
 			);
 			path = CoinBounceTests;
 			sourceTree = "<group>";
@@ -395,6 +404,8 @@
 				5FBEB06663AE24B8DA4A608F /* Store.swift */,
 				1A6BC3D4FB076987A309648B /* CoinPackBanner.swift */,
 				942A02DD4E1C6B1907414F5F /* SideGuardButton.swift */,
+				55CA341B751F3C642D569D58 /* Track.swift */,
+				A6DF23FCA71B9EDC7DB26FE0 /* DeepLink.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -575,6 +586,7 @@
 				B1A1E1DB2C00000100000000 /* Sources */,
 				B1A1E1DC2C00000100000000 /* Frameworks */,
 				B1A1E1DD2C00000100000000 /* Resources */,
+				382FF98AB1D10D41A5F93B69 /* Copy Firebase config */,
 			);
 			buildRules = (
 			);
@@ -584,6 +596,7 @@
 			packageProductDependencies = (
 				C0A0D5000000000000000003 /* GoogleMobileAds */,
 				C0A0D5000000000000000004 /* GoogleUserMessagingPlatform */,
+				A43E685F27383934BD849667 /* FirebaseAnalytics */,
 			);
 			productName = CoinBounce;
 			productReference = B1A1E1DF2C00000100000000 /* CoinBounce.app */;
@@ -623,6 +636,7 @@
 			packageReferences = (
 				C0A0D5000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				C0A0D5000000000000000002 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
+				AF34143BB7E9E5F0057ED1CF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			productRefGroup = B1A1E1E02C00000100000000 /* Products */;
 			projectDirPath = "";
@@ -680,6 +694,28 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		382FF98AB1D10D41A5F93B69 /* Copy Firebase config */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Firebase config";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# hj's Firebase config (Clink Games project, kept out of git). Without it the app runs with analytics off.\nif [ -f \"$SRCROOT/GoogleService-Info.plist\" ]; then\n  cp \"$SRCROOT/GoogleService-Info.plist\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\n  echo \"Firebase config copied\"\nelse\n  echo \"warning: GoogleService-Info.plist not found: Firebase Analytics is off in this build\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		B1A1AAAD2C00000200000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -720,6 +756,7 @@
 				65FA3E4A25D0F235F756506D /* RampTableTests.swift in Sources */,
 				F2E900481C935471F585E2F6 /* PiggyBankTests.swift in Sources */,
 				B92DFB5F84F3924612D22085 /* StoreTests.swift in Sources */,
+				5B1E4C407DD97E3F702A8F42 /* TrackDeepLinkTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -797,6 +834,8 @@
 				25ADC2C3088143242153B160 /* Store.swift in Sources */,
 				E6D5E2D0249EC130D35311A2 /* CoinPackBanner.swift in Sources */,
 				5877996F51E215FAFCB0E4B4 /* SideGuardButton.swift in Sources */,
+				81E25EEED2DC9177CAAB54D0 /* Track.swift in Sources */,
+				8EB5E6E5E54025878EF9F6D8 /* DeepLink.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -977,7 +1016,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.coinbounce.CoinBounce;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1005,7 +1044,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.coinbounce.CoinBounce;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1047,6 +1086,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		AF34143BB7E9E5F0057ED1CF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = exactVersion;
+				version = 13.2.0;
+			};
+		};
 		C0A0D5000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
@@ -1066,6 +1113,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		A43E685F27383934BD849667 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AF34143BB7E9E5F0057ED1CF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
 		C0A0D5000000000000000003 /* GoogleMobileAds */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C0A0D5000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;

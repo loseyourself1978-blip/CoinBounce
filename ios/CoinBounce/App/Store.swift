@@ -126,6 +126,7 @@ final class Store: ObservableObject {
     private func handle(_ result: VerificationResult<Transaction>) async -> Bool {
         guard case .verified(let t) = result else { return false }
         let delivered = deliver(productID: t.productID, revoked: t.revocationDate != nil)
+        if delivered { Track.iapPurchase(t.productID) }
         await t.finish()
         return delivered
     }

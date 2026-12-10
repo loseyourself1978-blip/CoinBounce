@@ -15,6 +15,8 @@ enum ScreenAwake {
 struct CoinBounceApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
+    init() { Track.configure() }   // v1.2.1 统计：测试、调试版和没有配置文件时自动关闭
+
     var body: some Scene {
         WindowGroup {
             RootView()   // v12.1：先到大厅，再进推币机 / 轮盘

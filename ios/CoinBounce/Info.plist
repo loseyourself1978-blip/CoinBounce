@@ -2,6 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.coinbounce.CoinBounce</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>coinwarrior</string>
+			</array>
+		</dict>
+	</array>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-9469890002230148~5839128885</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
