@@ -2,7 +2,7 @@ import Foundation
 import FirebaseCore
 import FirebaseAnalytics
 
-/// v1.2.1 统计（Firebase Analytics，不带 IDFA 模块：Firebase 不读广告标识符，AdMob 仍按 ATT 授权自己用）。
+/// v1.2.1 统计（Firebase Analytics 的 Core 产品 FirebaseAnalyticsCore：不含 IDFA 模块，Firebase 不读广告标识符；AdMob 仍按 ATT 授权自己用）。
 /// first_open、session_start、留存是 Firebase 自带的；这里只补付费和玩法漏斗。
 /// 这些情况下不发：包里没有 GoogleService-Info.plist、单元测试、Debug 构建（除非带 -trackauto）、自动化参数。
 enum Track {

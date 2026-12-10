@@ -55,7 +55,7 @@
 		8F82E9270F4CF5D68C3589EC /* sfx_pk_nail_3.wav in Resources */ = {isa = PBXBuildFile; fileRef = 55691F210487D05250F8F86D /* sfx_pk_nail_3.wav */; };
 		99560B1CF2D3B9A12B6244C8 /* PinballTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B58D87155C2F1917DBB3D8 /* PinballTests.swift */; };
 		9BF8197CDBE42168D3F594DD /* RampTableRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FD7975E7996C3B63111AD7C /* RampTableRules.swift */; };
-		9C4080BD9C72B1918D3B1D7A /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A43E685F27383934BD849667 /* FirebaseAnalytics */; };
+		9C4080BD9C72B1918D3B1D7A /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = A43E685F27383934BD849667 /* FirebaseAnalyticsCore */; };
 		A0A79905C9F9164917CCF72E /* sfx_pk_start.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1E437F0B110E73380F71621E /* sfx_pk_start.wav */; };
 		AB2D286DB00CADCF8543F1BC /* CaishenMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D249B1492E6A97B3A58EDDB /* CaishenMath.swift */; };
 		AD80C62908E864CA28E4919C /* sfx_pk_reach.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7FAF6779E27419A23B922DE4 /* sfx_pk_reach.wav */; };
@@ -303,7 +303,7 @@
 			files = (
 				C0A0D5000000000000000005 /* GoogleMobileAds in Frameworks */,
 				C0A0D5000000000000000006 /* GoogleUserMessagingPlatform in Frameworks */,
-				9C4080BD9C72B1918D3B1D7A /* FirebaseAnalytics in Frameworks */,
+				9C4080BD9C72B1918D3B1D7A /* FirebaseAnalyticsCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -596,7 +596,7 @@
 			packageProductDependencies = (
 				C0A0D5000000000000000003 /* GoogleMobileAds */,
 				C0A0D5000000000000000004 /* GoogleUserMessagingPlatform */,
-				A43E685F27383934BD849667 /* FirebaseAnalytics */,
+				A43E685F27383934BD849667 /* FirebaseAnalyticsCore */,
 			);
 			productName = CoinBounce;
 			productReference = B1A1E1DF2C00000100000000 /* CoinBounce.app */;
@@ -1113,10 +1113,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		A43E685F27383934BD849667 /* FirebaseAnalytics */ = {
+		A43E685F27383934BD849667 /* FirebaseAnalyticsCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = AF34143BB7E9E5F0057ED1CF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseAnalytics;
+			productName = FirebaseAnalyticsCore;
 		};
 		C0A0D5000000000000000003 /* GoogleMobileAds */ = {
 			isa = XCSwiftPackageProductDependency;
