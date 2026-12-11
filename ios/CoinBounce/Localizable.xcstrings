@@ -6490,6 +6490,328 @@
           }
         }
       }
+    },
+    "A single number pays 35 to 1. Red or black pays 1 to 1.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1点賭けは35倍、赤か黒は1倍の配当。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单个号码 1 赔 35，红或黑 1 赔 1。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "單個號碼 1 賠 35，紅或黑 1 賠 1。"
+          }
+        }
+      }
+    },
+    "Coins you win go to your balance at the top. Spend them in any game in the lobby.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "獲得したコインは上部の残高に入り、ロビーのどのゲームでも使えます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "赢到的金币会进入顶部的余额，可以在大厅的任何游戏里使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "贏到的金幣會進入頂部的餘額，可以在大廳的任何遊戲裡使用。"
+          }
+        }
+      }
+    },
+    "Every 3,000 points pays 1 coin. Missions and the jackpot pay extra.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3,000点ごとにコイン1枚。ミッションとジャックポットで追加報酬。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 3,000 分换 1 枚金币。完成任务和大奖还有额外奖励。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 3,000 分換 1 枚金幣。完成任務和大獎還有額外獎勵。"
+          }
+        }
+      }
+    },
+    "Every coin pushed off the front edge is yours. Slot spins, fruits and the boss fight drop bonus coins.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手前から落ちたコインはすべてあなたのもの。スロット、フルーツ、ボス戦でボーナスコインが降ってきます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从前沿被推下来的每一枚金币都归你。老虎机、水果和打 BOSS 还会掉下奖励金币。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從前緣被推下來的每一枚金幣都歸你。拉霸、水果和打 BOSS 還會掉下獎勵金幣。"
+          }
+        }
+      }
+    },
+    "Got it": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知道了"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知道了"
+          }
+        }
+      }
+    },
+    "HOW TO PLAY": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遊び方"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "怎么玩"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "怎麼玩"
+          }
+        }
+      }
+    },
+    "Matching symbols from the left reel pay a multiple of your bet. Six coins start Hold & Respin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左のリールから揃った絵柄でベットの倍数を獲得。コイン6枚でホールド＆リスピン開始。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从最左一列起连续相同的图案，按下注的倍数赔付。出现六枚金币开启锁定重转。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從最左一列起連續相同的圖案，按下注的倍數賠付。出現六枚金幣開啟鎖定重轉。"
+          }
+        }
+      }
+    },
+    "One coin buys one ball. Hold the left or right side of the screen to raise a flipper.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コイン1枚でボール1個。画面の左右を長押しでフリッパーを上げます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一枚金币换一颗球。按住屏幕左侧或右侧抬起挡板。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一枚金幣換一顆球。按住螢幕左側或右側抬起擋板。"
+          }
+        }
+      }
+    },
+    "Pharaoh Pinball": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファラオピンボール"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "法老弹珠台"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "法老彈珠台"
+          }
+        }
+      }
+    },
+    "Pick a chip, tap the table to place bets, then tap SPIN.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チップを選び、テーブルをタップして賭け、SPIN をタップ。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选筹码，点桌面下注，然后点 SPIN。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選籌碼，點桌面下注，然後點 SPIN。"
+          }
+        }
+      }
+    },
+    "Set your bet and tap SPIN.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ベットを決めて SPIN をタップ。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设好下注，点 SPIN。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設好下注，點 SPIN。"
+          }
+        }
+      }
+    },
+    "Tap the $ button to drop a coin onto the pusher.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "$ ボタンをタップして、プッシャーにコインを落とします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点 $ 按钮，把金币投到推板上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點 $ 按鈕，把金幣投到推板上。"
+          }
+        }
+      }
+    },
+    "WHAT YOU WIN": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もらえるもの"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能赢什么"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能贏什麼"
+          }
+        }
+      }
+    },
+    "WHERE COINS GO": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コインの使い道"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金币用在哪"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金幣用在哪"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

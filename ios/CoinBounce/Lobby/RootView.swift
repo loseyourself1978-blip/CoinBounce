@@ -3,6 +3,11 @@ import SwiftUI
 // MARK: - v12.1 根画面：大厅在最上面，游戏在下面
 struct RootView: View {
     @StateObject private var router = AppRouter()
+    @State private var intro: AppRouter.Screen?
+
+    private func offerIntro(_ screen: AppRouter.Screen) {
+        intro = GameIntro.shouldShow(screen) ? screen : nil
+    }
 
     var body: some View {
         ZStack {
@@ -67,7 +72,19 @@ struct RootView: View {
             // v14 补币包：金币快用完时从顶上滑下来（盖在所有画面上面，只有按钮本身接触摸）
             CoinPackBanner()
                 .zIndex(5)
+            // v1.2.2 第一次进每个游戏：怎么玩、赢什么、金币用在哪
+            if let shown = intro, shown == router.screen, let content = GameIntro.content(for: shown) {
+                GameIntroCard(content: content) {
+                    GameIntro.markSeen(shown)
+                    intro = nil
+                }
+                .transition(.opacity)
+                .zIndex(6)
+            }
         }
+        .onAppear { offerIntro(router.screen) }
+        .onChange(of: router.screen) { offerIntro($0) }
+        .animation(.easeInOut(duration: 0.25), value: intro)
         .animation(.easeInOut(duration: 0.25), value: router.screen)
     }
 }
