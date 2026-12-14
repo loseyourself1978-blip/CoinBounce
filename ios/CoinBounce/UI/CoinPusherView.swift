@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import SpriteKit
 import Combine
 
@@ -88,6 +89,7 @@ struct CoinPusherView: View {
     @ObservedObject private var parallax = MotionParallax.shared
     @State private var arrowBounce = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
     @State private var showNoCoinsHint = false
     /// v13.7 分享 JACKPOT：演出中截的图；演出结束后「分享」按钮亮 8 秒
     @State private var jackpotShot: UIImage?
@@ -314,6 +316,12 @@ struct CoinPusherView: View {
             }
             .animation(.spring(response: 0.3, dampingFraction: 0.55), value: gameState.towerAnnouncement)
             .animation(.spring(response: 0.35, dampingFraction: 0.7), value: jackpotShare)
+            // 1.2.3：推币机 JACKPOT 演出结束后也请玩家评分（之前只有老虎机里会问；规则同一套：第 2 次大奖起、每个版本一次、间隔 3 天）
+            .onChange(of: gameState.showJackpotExplosion) { on in
+                if !on, ReviewPrompt().recordBigWin() {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { requestReview() }
+                }
+            }
             // v13.7：JACKPOT 演出里数字滚完后截图；演出结束后亮 8 秒「分享」按钮（只对 100 枚以上的大奖）
             .onChange(of: gameState.showJackpotExplosion) { on in
                 let amount = gameState.jackpotExplosionAmount

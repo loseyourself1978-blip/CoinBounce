@@ -67,8 +67,9 @@ final class AdsManager: NSObject, ObservableObject, RewardedAdPresenting, FullSc
                 }
             }
         }
-        // 之前已同意过：不必等本次同意信息更新完成
-        startSDKIfAllowed()
+        // 之前已同意过：不必等本次同意信息更新完成。
+        // 1.2.3：系统跟踪授权还没问过时不走这条近路，让上面的同意流程先显示说明弹窗（IDFA explainer），再弹系统授权
+        if ATTrackingManager.trackingAuthorizationStatus != .notDetermined { startSDKIfAllowed() }
     }
 
     private func startSDKIfAllowed() {
