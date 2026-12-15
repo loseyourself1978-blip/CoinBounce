@@ -1,4 +1,5 @@
 import XCTest
+import UserMessagingPlatform
 @testable import CoinBounce
 
 // ============================================================
@@ -228,5 +229,18 @@ final class AdRewardTests: XCTestCase {
         XCTAssertEqual(state.adRewardsUsed(on: Date()), used + 1)
         state.requestFreeCoins()
         XCTAssertEqual(state.availableCoins, before + GameConstants.adRewardCoins, "冷却中不能连着领")
+    }
+}
+
+// 审核 5.1.1(iv)：GDPR 同意弹窗拒绝后不能再弹系统跟踪授权
+@MainActor
+final class ConsentTrackingOrderTests: XCTestCase {
+    func test_askTracking_onlyWhenConsentNotRequiredOrGiven() {
+        XCTAssertTrue(AdsManager.mayAskForTracking(status: .notRequired, purposeConsents: nil))
+        XCTAssertTrue(AdsManager.mayAskForTracking(status: .obtained, purposeConsents: "1111111111"))
+        XCTAssertFalse(AdsManager.mayAskForTracking(status: .obtained, purposeConsents: "0000000000"), "拒绝后不能弹")
+        XCTAssertFalse(AdsManager.mayAskForTracking(status: .obtained, purposeConsents: nil))
+        XCTAssertFalse(AdsManager.mayAskForTracking(status: .required, purposeConsents: "1"))
+        XCTAssertFalse(AdsManager.mayAskForTracking(status: .unknown, purposeConsents: "1"))
     }
 }

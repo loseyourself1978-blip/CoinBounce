@@ -91,9 +91,21 @@ final class AdsManager: NSObject, ObservableObject, RewardedAdPresenting, FullSc
         #endif
         Self.log("ATT status before request=\(ATTrackingManager.trackingAuthorizationStatus.rawValue) (0 notDetermined, 1 restricted, 2 denied, 3 authorized)")
         guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { next(); return }
+        // 1.3（审核 5.1.1(iv)，Line Reveal 12-15 被指出）：用户在 GDPR 同意弹窗里拒绝后不能再弹系统跟踪授权，只投非个性化广告
+        guard Self.mayAskForTracking() else { Self.log("ATT skipped: consent declined"); next(); return }
         ATTrackingManager.requestTrackingAuthorization { status in
             Self.log("ATT result=\(status.rawValue)")
             DispatchQueue.main.async { next() }
+        }
+    }
+
+    /// 只有不需要 GDPR 同意，或者用户同意了（TCF 用途 1“在设备上存储和读取信息”= 1）时才问跟踪授权
+    static func mayAskForTracking(status: ConsentStatus = ConsentInformation.shared.consentStatus,
+                                  purposeConsents: String? = UserDefaults.standard.string(forKey: "IABTCF_PurposeConsents")) -> Bool {
+        switch status {
+        case .notRequired: return true
+        case .obtained: return purposeConsents?.first == "1"
+        default: return false
         }
     }
 
