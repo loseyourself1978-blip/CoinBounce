@@ -18,23 +18,28 @@ struct RampTableRules: Equatable, Codable {
     static let maxRampCombo = 3
     static let missionReward = 3000
 
-    enum Event: Equatable { case bumper, sling, drop, dropsComplete, target, ramp, hole, ballSaved }
+    enum Event: Equatable {
+        case bumper, sling, drop, dropsComplete, target, ramp, hole, ballSaved
+        /// 1.3 下半场：球滚过转盘、打中下方两侧立靶、两块都中点亮救球柱、救球柱救下一球、球进右下吞球口
+        case spinner, standup, postLit, postSave, scoop
+    }
 
     /// 任务：一个做完换下一个，四个轮着来。进度跨球保留（这一球没做完，下一球接着做）
     enum Mission: Int, CaseIterable, Codable {
-        case bumpers, ramps, tablets, vortex
+        case bumpers, ramps, tablets, vortex, turntable
         var goal: Int {
             switch self {
             case .bumpers: return 8
             case .ramps: return 2
             case .tablets: return 3
             case .vortex: return 1
+            case .turntable: return 3
             }
         }
         var next: Mission { Mission(rawValue: (rawValue + 1) % Mission.allCases.count)! }
         func counts(_ e: Event) -> Bool {
             switch (self, e) {
-            case (.bumpers, .bumper), (.ramps, .ramp), (.tablets, .drop), (.tablets, .dropsComplete), (.vortex, .hole): return true
+            case (.bumpers, .bumper), (.ramps, .ramp), (.tablets, .drop), (.tablets, .dropsComplete), (.vortex, .hole), (.turntable, .spinner): return true
             default: return false
             }
         }
@@ -75,7 +80,10 @@ struct RampTableRules: Equatable, Codable {
         case .dropsComplete: out.points = 5000; jackpots += 1
         case .target: out.points = 500
         case .hole: out.points = 2000
-        case .ballSaved: out.points = 0
+        case .ballSaved, .postLit, .postSave: out.points = 0
+        case .spinner: out.points = 150
+        case .standup: out.points = 250
+        case .scoop: out.points = 1500
         case .ramp:
             rampCombo = time - lastRamp <= Self.rampComboWindow ? min(Self.maxRampCombo, rampCombo + 1) : 1
             lastRamp = time
@@ -180,6 +188,10 @@ final class RampTableGame: ObservableObject {
         case .hole: show(String(localized: "VORTEX +\(base)"))
         case .target, .drop: if base > 0 { show("+\(base)") }
         case .ballSaved: show(String(localized: "BALL SAVED"))
+        case .scoop: show(String(localized: "SCOOP +\(base)"))
+        case .postLit: show(String(localized: "RESCUE POST LIT"))
+        case .postSave: show(String(localized: "RESCUED!"))
+        case .spinner, .standup: if base > 0, out.completed != nil { show("+\(base)") }
         case .bumper, .sling: break
         }
         if out.completed != nil {
@@ -226,6 +238,7 @@ extension RampTableRules.Mission {
         case .ramps: return String(localized: "Mission: shoot the ramp \(progress)/\(goal)")
         case .tablets: return String(localized: "Mission: knock down the tablets \(progress)/\(goal)")
         case .vortex: return String(localized: "Mission: sink a ball in the vortex \(progress)/\(goal)")
+        case .turntable: return String(localized: "Mission: roll over the turntable \(progress)/\(goal)")
         }
     }
 }

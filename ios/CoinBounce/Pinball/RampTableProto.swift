@@ -41,6 +41,18 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     private var holeReady: TimeInterval = 0
     private var pendingMultiball = false
     private var resetDropsAt: TimeInterval = 0
+    // 1.3 下半场机关
+    private let turntable = SCNNode()
+    private var onDisc: Set<ObjectIdentifier> = []
+    private var standups: [SCNNode] = []
+    private var standupHit: Set<Int> = []
+    private let post = SCNNode()
+    private var postBody: SCNPhysicsBody?
+    private var postUntil: Double = 0
+    private var postDropAt: Double = 0
+    private var scoopHeld: (ball: SCNNode, until: Double)?
+    private var scoopReady: Double = 0
+    private var scoopGlow = SCNNode()
 
     /// 台面上发生的事（主线程回调）：计分、飘字、金币都在 RampTableGame 里
     var onEvent: ((RampTableRules.Event) -> Void)?
@@ -90,6 +102,18 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     static let tilt: Float = 9 * .pi / 180
     static let ballR: CGFloat = 0.28
     static let hole = SCNVector3(3.45, 0, -3.2)
+    /// 1.3 下半场：转盘（球滚上去被带着转、甩向一边）、右下吞球口、两挡板中间的救球柱
+    static let disc = SCNVector3(0.25, 0, 3.5), discR: Float = 0.9
+    /// 转盘带球的切向加速度（台面单位/秒²）和转盘转速（弧度/秒，逆时针看）
+    static let discPush: Float = 16, discSpin: Float = 2.4
+    static let scoop = SCNVector3(3.15, 0, 2.6)
+    static let postPos = SCNVector3(-0.42, 0, 8.45)
+    /// 救球柱亮着多久（秒，台子的钟）
+    static let postLitTime: Double = 25
+    /// 转盘给球的切向推力方向（逆时针）：球在 (dx, dz) 处，推向 (-dz, dx)
+    static func discTangent(dx: Float, dz: Float) -> (Float, Float) {
+        let l = max(0.001, hypot(dx, dz)); return (-dz / l, dx / l)
+    }
     private static let catBall = 1, catTable = 2, catBumper = 4, catTarget = 8
 
     override init() {
@@ -252,6 +276,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         buildPyramid()
         buildDropTargets()
         buildHole()
+        buildLowerField()
         balls = [makeBall()]
         resetBall(balls[0])
         buildLightsAndCamera()
@@ -326,19 +351,22 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         let colors = [UIColor(red: 1, green: 0.42, blue: 0.16, alpha: 1), UIColor(red: 0.1, green: 0.85, blue: 0.78, alpha: 1),
                       UIColor(red: 1, green: 0.78, blue: 0.25, alpha: 1), UIColor(red: 0.95, green: 0.25, blue: 0.75, alpha: 1)]
         // 四个蘑菇柱围成一窝，正好在挡片下面：发出来的球先掉进这里弹几下
-        for (k, p) in [(Float(0.5), Float(-6.7)), (2.6, -6.2), (1.6, -4.4), (-0.1, -4.8)].enumerated() {
+        // 1.3：下半场再加两个小蘑菇柱（挡板上方两侧，让下面也热闹；位置避开挡板打坡道、金字塔、吞球口的线路）
+        for (k, p) in [(Float(0.5), Float(-6.7), Float(1)), (2.6, -6.2, 1), (1.6, -4.4, 1), (-0.1, -4.8, 1), (-2.1, 5.0, 0.62), (2.4, 5.0, 0.62)].enumerated() {
+            let s = p.2
             // 白瓷柱身 + 两道金箍 + 彩色圆顶帽（帽檐一圈金边、顶上一颗金钮）
             let enamel = pbr(UIColor(white: 0.93, alpha: 1), metal: 0.05, rough: 0.25)
             enamel.clearCoat.contents = 0.8
-            let body = solid(SCNCylinder(radius: 0.5, height: 0.9), enamel, at: SCNVector3(p.0, 0.45, p.1), restitution: 0.9, category: Self.catBumper)
+            let body = solid(SCNCylinder(radius: CGFloat(0.5 * s), height: 0.9), enamel, at: SCNVector3(p.0, 0.45, p.1), restitution: 0.9, category: Self.catBumper)
             body.name = "bumper\(k)"
-            prop(SCNTorus(ringRadius: 0.51, pipeRadius: 0.05), gold, at: SCNVector3(p.0, 0.12, p.1))
-            prop(SCNTorus(ringRadius: 0.51, pipeRadius: 0.04), gold, at: SCNVector3(p.0, 0.6, p.1))
-            let m = pbr(colors[k], metal: 0.2, rough: 0.2, glow: colors[k], intensity: 0.22)
+            prop(SCNTorus(ringRadius: CGFloat(0.51 * s), pipeRadius: 0.05), gold, at: SCNVector3(p.0, 0.12, p.1))
+            prop(SCNTorus(ringRadius: CGFloat(0.51 * s), pipeRadius: 0.04), gold, at: SCNVector3(p.0, 0.6, p.1))
+            let m = pbr(colors[k % colors.count], metal: 0.2, rough: 0.2, glow: colors[k % colors.count], intensity: 0.22)
             m.clearCoat.contents = 1.0
             let cap = SCNNode()
             cap.position = SCNVector3(p.0, 0.95, p.1)
             table.addChildNode(cap)
+            cap.scale = SCNVector3(s, 1, s)
             let dome = SCNSphere(radius: 0.7)
             dome.segmentCount = 36
             prop(dome, m, at: SCNVector3Zero, in: cap).scale = SCNVector3(1, 0.36, 1)
@@ -348,7 +376,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             let l = SCNNode()
             l.light = SCNLight()
             l.light!.type = .omni
-            l.light!.color = colors[k]
+            l.light!.color = colors[k % colors.count]
             l.light!.intensity = 45
             l.light!.attenuationEndDistance = 3.5
             l.position = SCNVector3(p.0, 1.8, p.1)
@@ -481,6 +509,69 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         table.addChildNode(l)
     }
 
+    /// 1.3 下半场（hj 12-15：下部空旷、互动不够）：转盘、两侧立靶、救球柱、右下吞球口
+    private func buildLowerField() {
+        // 转盘：贴在台面上的一张金色圆盘（不挡球），一圈灯；球滚上去时每帧给一个切向推力
+        let discM = pbr(UIColor(red: 0.12, green: 0.2, blue: 0.62, alpha: 1), metal: 0.6, rough: 0.25, glow: UIColor(red: 0.2, green: 0.4, blue: 1, alpha: 1), intensity: 0.25)
+        turntable.position = SCNVector3(Self.disc.x, 0.012, Self.disc.z)
+        table.addChildNode(turntable)
+        prop(SCNCylinder(radius: CGFloat(Self.discR), height: 0.02), discM, at: SCNVector3Zero, in: turntable)
+        prop(SCNTorus(ringRadius: CGFloat(Self.discR), pipeRadius: 0.05), gold, at: SCNVector3(0, 0.01, 0), in: turntable)
+        for k in 0..<6 {      // 六根辐条：转起来看得出在转
+            let a = Float(k) * .pi / 3
+            let spoke = prop(SCNBox(width: CGFloat(Self.discR * 1.7), height: 0.012, length: 0.07, chamferRadius: 0), gold, at: SCNVector3(0, 0.014, 0), in: turntable)
+            spoke.eulerAngles.y = a
+        }
+        let lampM = pbr(UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1), metal: 0, rough: 0.3, glow: UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), intensity: 1.2)
+        for k in 0..<12 {
+            let a = Float(k) * .pi / 6
+            prop(SCNSphere(radius: 0.06), lampM, at: SCNVector3((Self.discR - 0.16) * cos(a), 0.03, (Self.discR - 0.16) * sin(a)), in: turntable)
+        }
+        prop(SCNCylinder(radius: 0.16, height: 0.06), gold, at: SCNVector3(0, 0.03, 0), in: turntable)
+        turntable.runAction(.repeatForever(.rotateBy(x: 0, y: CGFloat(Self.discSpin), z: 0, duration: 1)))
+
+        // 两侧立靶：斜着朝中间，两块都打中 = 点亮救球柱
+        for (k, p) in [(SCNVector3(-3.25, 0.35, 0.9), Float(0.6)), (SCNVector3(3.55, 0.35, 0.55), Float(-0.6))].map({ ($0.0, $0.1) }).enumerated() {
+            let g = SCNBox(width: 0.6, height: 0.7, length: 0.14, chamferRadius: 0.04)
+            let m = pbr(UIColor(red: 0.85, green: 0.1, blue: 0.12, alpha: 1), metal: 0.2, rough: 0.3, glow: UIColor(red: 1, green: 0.2, blue: 0.1, alpha: 1), intensity: 0.5)
+            let n = solid(g, m, at: p.0, restitution: 0.65, category: Self.catTarget)
+            n.eulerAngles.y = p.1
+            n.name = "stand\(k)"
+            prop(SCNBox(width: 0.64, height: 0.08, length: 0.18, chamferRadius: 0.03), gold, at: SCNVector3(0, 0.37, 0), in: n)
+            standups.append(n)
+        }
+
+        // 救球柱：两块挡板中间，平时藏在台面下；亮起来时升起，挡住中间掉球
+        post.position = SCNVector3(Self.postPos.x, -0.95, Self.postPos.z)
+        let pg = SCNCylinder(radius: 0.17, height: 0.62)
+        prop(pg, chrome, at: SCNVector3(0, 0.31, 0), in: post)
+        prop(SCNSphere(radius: 0.2), rubber, at: SCNVector3(0, 0.64, 0), in: post)
+        table.addChildNode(post)
+        let pb = SCNPhysicsBody(type: .kinematic, shape: SCNPhysicsShape(shapes: [SCNPhysicsShape(geometry: pg, options: nil)],
+                                                                          transforms: [NSValue(scnMatrix4: SCNMatrix4MakeTranslation(0, 0.31, 0))]))
+        pb.restitution = 0.6
+        pb.categoryBitMask = Self.catBumper
+        pb.contactTestBitMask = Self.catBall
+        post.name = "post"
+        postBody = pb
+        post.physicsBody = pb
+
+        // 右下吞球口：金圈 + 一圈会呼吸的红光；球掉进去停一下，再朝左挡板吐出来
+        prop(SCNTorus(ringRadius: 0.45, pipeRadius: 0.07), gold, at: SCNVector3(Self.scoop.x, 0.06, Self.scoop.z))
+        let m = SCNMaterial(); m.lightingModel = .constant
+        m.diffuse.contents = UIColor(red: 1, green: 0.3, blue: 0.1, alpha: 1)
+        scoopGlow = prop(SCNCylinder(radius: 0.42, height: 0.02), m, at: SCNVector3(Self.scoop.x, 0.02, Self.scoop.z))
+        let dark = SCNMaterial(); dark.lightingModel = .constant
+        dark.diffuse.contents = UIColor(red: 0.08, green: 0.01, blue: 0, alpha: 1)
+        prop(SCNCylinder(radius: 0.27, height: 0.02), dark, at: SCNVector3(Self.scoop.x, 0.03, Self.scoop.z))
+        scoopGlow.runAction(.repeatForever(.sequence([.fadeOpacity(to: 0.4, duration: 0.5), .fadeOpacity(to: 1, duration: 0.5)])))
+    }
+
+    private func setPost(up: Bool) {
+        post.removeAllActions()
+        post.runAction(.move(to: SCNVector3(Self.postPos.x, up ? 0 : -0.95, Self.postPos.z), duration: up ? 0.18 : 0.25))
+    }
+
     private func makeBall() -> SCNNode {
         let g = SCNSphere(radius: Self.ballR)
         g.segmentCount = 32
@@ -600,6 +691,21 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             }
         }
 
+        // 吞球口里的球：停 0.8 秒，朝左挡板吐出去（给玩家一个好接的球）
+        if let h = scoopHeld {
+            if time > h.until {
+                place(h.ball, at: SCNVector3(Self.scoop.x - 0.45, Float(Self.ballR) + 0.02, Self.scoop.z + 0.35), velocity: SCNVector3(-5.5, 0, 4.5))
+                scoopHeld = nil
+                scoopReady = time + 1.5
+                sound(.pkLaunch)
+            } else {
+                place(h.ball, at: SCNVector3(Self.scoop.x, Float(Self.ballR) + 0.02, Self.scoop.z))
+            }
+        }
+        // 救球柱：时间到或者救过一次（稍等让球先弹走）就落下
+        if postUntil > 0, time > postUntil { postUntil = 0; setPost(up: false) }
+        if postDropAt > 0, time > postDropAt { postDropAt = 0; postUntil = 0; setPost(up: false) }
+
         deflector.eulerAngles.y = Self.deflectorAngle(at: time)
 
         var drained: [SCNNode] = []
@@ -637,9 +743,28 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 DispatchQueue.main.async { HapticManager.shared.fruitLit() }
                 if logging { print("PB HOLE") }
             }
+            // 转盘：球在盘上就顺着盘转的方向推一把；每次滚上盘记一次
+            let ddx = p.x - Self.disc.x, ddz = p.z - Self.disc.z
+            // 进盘按半径算、出盘多留 0.15 的余量：球在盘边抖动时不会一直重复记分
+            let onIt = p.y < 0.5 && hypot(ddx, ddz) < Self.discR + (onDisc.contains(id) ? 0.15 : 0)
+            if onIt {
+                let t = Self.discTangent(dx: ddx, dz: ddz)
+                ball.physicsBody?.applyForce(table.convertVector(SCNVector3(t.0 * Self.discPush * dt, 0, t.1 * Self.discPush * dt), to: nil), asImpulse: true)
+            }
+            if onIt != onDisc.contains(id) {
+                if onIt { onDisc.insert(id); emit(.spinner); sound(.coinDrop) } else { onDisc.remove(id) }
+            }
+            // 右下吞球口
+            if scoopHeld == nil, held?.ball !== ball, time > scoopReady, p.y < 0.5, hypot(p.x - Self.scoop.x, p.z - Self.scoop.z) < 0.42 {
+                scoopHeld = (ball, time + 0.8)
+                emit(.scoop)
+                sound(.winSmall)
+                DispatchQueue.main.async { HapticManager.shared.fruitLit() }
+                if logging { print("PB SCOOP") }
+            }
             // 球卡住了（不在发射轨道里、没被洞吸着，却 1.5 秒几乎不动）：往下推一把
             let speed = (v.x * v.x + v.y * v.y + v.z * v.z).squareRoot()
-            if !inLane && held?.ball !== ball && speed < 0.25 {
+            if !inLane && held?.ball !== ball && scoopHeld?.ball !== ball && speed < 0.25 {
                 if slowSince[id] == nil { slowSince[id] = time }
                 if let t0 = slowSince[id], time - t0 > 1.5 {
                     if logging { print(String(format: "PB STUCK x=%.2f y=%.2f z=%.2f", p.x, p.y, p.z)) }
@@ -693,6 +818,8 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                 slowSince[ObjectIdentifier(ball)] = nil
                 onRail.remove(ObjectIdentifier(ball))
                 if held?.ball === ball { held = nil }
+                if scoopHeld?.ball === ball { scoopHeld = nil }
+                onDisc.remove(ObjectIdentifier(ball))
                 ball.removeFromParentNode()
             } else {
                 resetBall(ball)
@@ -755,6 +882,28 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             } else {
                 emit(.drop)
             }
+        } else if name.hasPrefix("stand"), let k = Int(name.dropFirst(5)) {
+            other.removeAllActions()
+            other.runAction(.sequence([.moveBy(x: 0, y: -0.1, z: 0, duration: 0.04), .moveBy(x: 0, y: 0.1, z: 0, duration: 0.12)]))
+            sound(.slotStop)
+            DispatchQueue.main.async { HapticManager.shared.fruitLit() }
+            emit(.standup)
+            standupHit.insert(k)
+            if standupHit.count == 2 {
+                standupHit.removeAll()
+                postUntil = clock + Self.postLitTime
+                postDropAt = 0
+                setPost(up: true)
+                emit(.postLit)
+                sound(.fruitLit)
+            }
+        } else if name == "post", postUntil > 0, postDropAt == 0 {
+            // 救下来：往台面上方弹一把，0.4 秒后落下（每次点亮救一球）
+            ball.physicsBody?.applyForce(table.convertVector(SCNVector3(0, 0, -9), to: nil), asImpulse: true)
+            postDropAt = clock + 0.4
+            emit(.postSave)
+            sound(.baffleHit)
+            DispatchQueue.main.async { HapticManager.shared.baffleHit() }
         } else if name == "target" {
             emit(.target)
             pyramidTop.removeAllActions()

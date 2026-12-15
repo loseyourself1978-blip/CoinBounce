@@ -55,8 +55,34 @@ final class RampTableTests: XCTestCase {
         XCTAssertNil(r.add(.drop, at: 0).completed)
         XCTAssertEqual(r.add(.dropsComplete, at: 0).completed, .tablets, "第三块石牌倒下 = 大奖那一下")
         XCTAssertEqual(r.add(.hole, at: 0).completed, .vortex)
+        XCTAssertEqual(r.mission, .turntable, "1.3：第五个任务是转盘")
+        XCTAssertNil(r.add(.spinner, at: 0).completed)
+        XCTAssertNil(r.add(.spinner, at: 0).completed)
+        XCTAssertEqual(r.add(.spinner, at: 0).completed, .turntable)
         XCTAssertEqual(r.mission, .bumpers, "轮完回到第一个")
-        XCTAssertEqual(r.missionsDone, 4)
+        XCTAssertEqual(r.missionsDone, 5)
+    }
+
+    /// 1.3 下半场的分数：转盘 150、立靶 250、吞球口 1500；点亮和救球本身不给分
+    func test_lowerFieldEvents_points() {
+        var r = RampTableRules()
+        r.startTurn()
+        XCTAssertEqual(r.add(.spinner, at: 0).points, 150)
+        XCTAssertEqual(r.add(.standup, at: 0).points, 250)
+        XCTAssertEqual(r.add(.scoop, at: 0).points, 1500)
+        XCTAssertEqual(r.add(.postLit, at: 0).points, 0)
+        XCTAssertEqual(r.add(.postSave, at: 0).points, 0)
+    }
+
+    /// 转盘的推力方向：沿切线（和半径垂直）、单位长度、逆时针
+    func test_discTangent_perpendicularUnit() {
+        for (dx, dz) in [(Float(0.5), Float(0)), (0, 0.5), (-0.3, 0.4), (0.2, -0.7)] {
+            let t = RampTableScene.discTangent(dx: dx, dz: dz)
+            XCTAssertEqual(t.0 * dx + t.1 * dz, 0, accuracy: 0.0001)
+            XCTAssertEqual(hypot(t.0, t.1), 1, accuracy: 0.0001)
+        }
+        let t = RampTableScene.discTangent(dx: 1, dz: 0)
+        XCTAssertEqual(t.0, 0, accuracy: 0.0001); XCTAssertEqual(t.1, 1, accuracy: 0.0001)
     }
 
     /// 存档：任务进度和统计能存能读；存下来的如果是打到一半的球，读回来时已经结束
