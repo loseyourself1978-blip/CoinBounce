@@ -231,7 +231,8 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         let floorM = pbr(.white, metal: 0, rough: 0.5)
         floorM.diffuse.contents = UIImage(named: theme.fieldImage) ?? theme.fieldColor
         floorM.emission.contents = UIImage(named: theme.fieldImage) ?? theme.fieldColor     // 自己带一点亮度，暗处的图案也看得清
-        floorM.emission.intensity = 0.22
+        floorM.emission.intensity = 0.22 * theme.fieldBrightness
+        floorM.multiply.contents = UIColor(white: theme.fieldBrightness, alpha: 1)   // hj 12-15：萌宠台太亮，白球看不清
         floorM.clearCoat.contents = 0.06
         let art = prop(SCNPlane(width: 10, height: 20), floorM, at: SCNVector3Zero)
         art.eulerAngles.x = -.pi / 2
@@ -663,21 +664,22 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
     /// 1.3 下半场（hj 12-15：下部空旷、互动不够；第二版按 hj 试玩意见：转盘挪到球常走的地方、立靶改喷泉、吞球口改成嘴）
     private func buildLowerField() {
         // 转盘：贴在台面上的圆盘（不挡球），一圈灯；球滚上去时每帧给一个切向推力。放在坡道出口下方，从铁丝轨道回来的球都会经过
-        let discM = pbr(theme.discColor, metal: 0.6, rough: 0.25, glow: theme.discColor, intensity: 0.35)
+        let discM = pbr(theme.discColor, metal: 0.1, rough: 0.65, glow: theme.discColor, intensity: 0.06)   // hj 12-15：转盘太亮，调暗
         turntable.position = SCNVector3(Self.disc.x, 0.012, Self.disc.z)
         table.addChildNode(turntable)
         prop(SCNCylinder(radius: CGFloat(Self.discR), height: 0.02), discM, at: SCNVector3Zero, in: turntable)
-        prop(SCNTorus(ringRadius: CGFloat(Self.discR), pipeRadius: 0.06), gold, at: SCNVector3(0, 0.01, 0), in: turntable)
+        let dullGold = pbr(UIColor(red: 0.75, green: 0.55, blue: 0.2, alpha: 1), metal: 0.5, rough: 0.55)   // 哑光金：不反白光
+        prop(SCNTorus(ringRadius: CGFloat(Self.discR), pipeRadius: 0.06), dullGold, at: SCNVector3(0, 0.01, 0), in: turntable)
         for k in 0..<6 {      // 六根辐条：转起来看得出在转
-            let spoke = prop(SCNBox(width: CGFloat(Self.discR * 1.7), height: 0.012, length: 0.08, chamferRadius: 0), gold, at: SCNVector3(0, 0.014, 0), in: turntable)
+            let spoke = prop(SCNBox(width: CGFloat(Self.discR * 1.7), height: 0.012, length: 0.08, chamferRadius: 0), dullGold, at: SCNVector3(0, 0.014, 0), in: turntable)
             spoke.eulerAngles.y = Float(k) * .pi / 3
         }
-        let lampM = pbr(UIColor(red: 1, green: 0.95, blue: 0.6, alpha: 1), metal: 0, rough: 0.3, glow: UIColor(red: 1, green: 0.9, blue: 0.4, alpha: 1), intensity: 1.6)
+        let lampM = pbr(UIColor(red: 1, green: 0.95, blue: 0.6, alpha: 1), metal: 0, rough: 0.3, glow: UIColor(red: 1, green: 0.9, blue: 0.4, alpha: 1), intensity: 0.4)
         for k in 0..<12 {
             let a = Float(k) * .pi / 6
             prop(SCNSphere(radius: 0.07), lampM, at: SCNVector3((Self.discR - 0.17) * cos(a), 0.03, (Self.discR - 0.17) * sin(a)), in: turntable)
         }
-        prop(SCNCylinder(radius: 0.18, height: 0.06), gold, at: SCNVector3(0, 0.03, 0), in: turntable)
+        prop(SCNCylinder(radius: 0.18, height: 0.06), dullGold, at: SCNVector3(0, 0.03, 0), in: turntable)
         turntable.runAction(.repeatForever(.rotateBy(x: 0, y: CGFloat(Self.discSpin), z: 0, duration: 1)))
 
         // 喷泉：亮色底座 + 喷嘴，球经过时喷出水柱把球冲走；两个都喷过 = 点亮救球柱

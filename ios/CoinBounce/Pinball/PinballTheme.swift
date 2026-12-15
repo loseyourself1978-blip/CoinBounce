@@ -82,13 +82,20 @@ enum PinballTheme: String, CaseIterable, Identifiable, Codable {
         case .pets: return [UIColor(red: 1, green: 0.45, blue: 0.7, alpha: 1), UIColor(red: 0.3, green: 0.75, blue: 1, alpha: 1)]
         }
     }
+    /// 台面图的亮度系数（hj 12-15：萌宠台太亮，白球看不清）
+    var fieldBrightness: CGFloat {
+        switch self {
+        case .pets: return 0.5
+        default: return 1
+        }
+    }
     /// 转盘的底色
     var discColor: UIColor {
         switch self {
         case .pharaoh: return UIColor(red: 0.12, green: 0.2, blue: 0.62, alpha: 1)
         case .dinosaur: return UIColor(red: 0.85, green: 0.35, blue: 0.05, alpha: 1)
         case .space: return UIColor(red: 0.45, green: 0.1, blue: 0.8, alpha: 1)
-        case .pets: return UIColor(red: 1, green: 0.55, blue: 0.75, alpha: 1)
+        case .pets: return UIColor(red: 0.8, green: 0.3, blue: 0.5, alpha: 1)
         }
     }
     /// 图没到时立体头的颜色和眼睛的光
