@@ -199,12 +199,12 @@ final class RampTableGame: ObservableObject {
         case .hole: show(String(localized: "VORTEX +\(base)"))
         case .target, .drop: if base > 0 { show("+\(base)") }
         case .ballSaved: show(String(localized: "BALL SAVED"))
-        case .scoop: show(theme == .pharaoh ? String(localized: "PHARAOH'S MOUTH +\(base)") : String(localized: "T-REX BITE +\(base)"))
+        case .scoop: show(theme.mouthBanner(base))
         case .postLit: show(String(localized: "RESCUE POST LIT"))
         case .postSave: show(String(localized: "RESCUED!"))
         case .spinner: show(String(localized: "SPIN +\(base)"))
-        case .fountain: show(theme == .pharaoh ? String(localized: "FOUNTAIN +\(base)") : String(localized: "GEYSER +\(base)"))
-        case .pop: show(theme == .pharaoh ? String(localized: "PYRAMID +\(base)") : String(localized: "VOLCANO +\(base)"))
+        case .fountain: show(theme.fountainBanner(base))
+        case .pop: show(theme.popBanner(base))
         case .bonusCoin:
             if out.coins > 0 {
                 wallet.credit(out.coins)

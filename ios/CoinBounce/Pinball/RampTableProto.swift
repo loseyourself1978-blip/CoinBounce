@@ -229,8 +229,8 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         // 台面：10 宽、20 长，远端在 -z。碰撞用一块看不见的厚板，画贴在一张平面上
         solid(SCNBox(width: 10, height: 0.4, length: 20, chamferRadius: 0), invisible, at: SCNVector3(0, -0.2, 0), friction: 0.12)
         let floorM = pbr(.white, metal: 0, rough: 0.5)
-        floorM.diffuse.contents = UIImage(named: theme.fieldImage)
-        floorM.emission.contents = UIImage(named: theme.fieldImage)     // 自己带一点亮度，暗处的图案也看得清
+        floorM.diffuse.contents = UIImage(named: theme.fieldImage) ?? theme.fieldColor
+        floorM.emission.contents = UIImage(named: theme.fieldImage) ?? theme.fieldColor     // 自己带一点亮度，暗处的图案也看得清
         floorM.emission.intensity = 0.22
         floorM.clearCoat.contents = 0.06
         let art = prop(SCNPlane(width: 10, height: 20), floorM, at: SCNVector3Zero)
@@ -484,7 +484,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
                               pbr(UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), metal: 1, rough: 0.15, glow: UIColor(red: 1, green: 0.75, blue: 0.2, alpha: 1), intensity: 0.6),
                               at: SCNVector3(1.9, 0.78, -0.6))
             pyramidTop.eulerAngles.y = .pi / 4
-        } else {
+        } else if theme == .dinosaur {
             // 火山：深褐色的锥、顶上一圈发光的岩浆口
             let cone = SCNCone(topRadius: 0.28, bottomRadius: 1.0, height: 1.25)
             cone.radialSegmentCount = 28
@@ -512,6 +512,48 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             fn.addParticleSystem(fire)
             table.addChildNode(fn)
             eruption = fire
+        } else if theme == .space {
+            // 发射台 + 火箭：突起时火箭往上一窜，底下喷出蓝白色的尾焰
+            let padM = pbr(UIColor(red: 0.55, green: 0.58, blue: 0.68, alpha: 1), metal: 0.85, rough: 0.3)
+            let pad = SCNCylinder(radius: 0.95, height: 0.3); pad.radialSegmentCount = 32
+            prop(pad, padM, at: SCNVector3(0, 0.15, 0), in: centerpiece)
+            let ringM = pbr(UIColor(red: 0.2, green: 1, blue: 0.9, alpha: 1), metal: 0, rough: 0.3, glow: UIColor(red: 0.2, green: 1, blue: 0.9, alpha: 1), intensity: 1.5)
+            prop(SCNTorus(ringRadius: 0.95, pipeRadius: 0.05), ringM, at: SCNVector3(0, 0.3, 0), in: centerpiece)
+            let rocket = SCNNode()
+            rocket.position = SCNVector3(1.9, 0.3, -0.6)
+            table.addChildNode(rocket)
+            let white = pbr(UIColor(white: 0.95, alpha: 1), metal: 0.3, rough: 0.3)
+            let red = pbr(UIColor(red: 0.95, green: 0.15, blue: 0.2, alpha: 1), metal: 0.3, rough: 0.3, glow: UIColor(red: 1, green: 0.1, blue: 0.1, alpha: 1), intensity: 0.4)
+            let body = SCNCylinder(radius: 0.32, height: 1.1); body.radialSegmentCount = 24
+            prop(body, white, at: SCNVector3(0, 0.6, 0), in: rocket)
+            prop(SCNCone(topRadius: 0, bottomRadius: 0.32, height: 0.55), red, at: SCNVector3(0, 1.43, 0), in: rocket)
+            let glass = pbr(UIColor(red: 0.3, green: 0.8, blue: 1, alpha: 1), metal: 0.2, rough: 0.1, glow: UIColor(red: 0.3, green: 0.8, blue: 1, alpha: 1), intensity: 1)
+            prop(SCNSphere(radius: 0.13), glass, at: SCNVector3(0, 0.85, 0.27), in: rocket)
+            for k in 0..<3 {
+                let a = Float(k) * 2 * .pi / 3
+                let fin = prop(SCNBox(width: 0.06, height: 0.4, length: 0.32, chamferRadius: 0.02), red, at: SCNVector3(0.34 * sin(a), 0.2, 0.34 * cos(a)), in: rocket)
+                fin.eulerAngles.y = a
+            }
+            pyramidTop = rocket
+            eruption = flame(at: SCNVector3(1.9, 0.35, -0.6), color: UIColor(red: 0.5, green: 0.8, blue: 1, alpha: 1), up: false)
+        } else {
+            // 狗屋：粉色的小房子、红屋顶、门口黑洞；突起时整座房子一跳，冒出爱心泡泡，屋顶的骨头往上弹
+            let wallM = pbr(UIColor(red: 1, green: 0.78, blue: 0.55, alpha: 1), metal: 0, rough: 0.6)
+            let roofM = pbr(UIColor(red: 0.95, green: 0.3, blue: 0.4, alpha: 1), metal: 0.1, rough: 0.4, glow: UIColor(red: 1, green: 0.3, blue: 0.4, alpha: 1), intensity: 0.3)
+            prop(SCNBox(width: 1.5, height: 0.8, length: 1.3, chamferRadius: 0.08), wallM, at: SCNVector3(0, 0.4, 0), in: centerpiece)
+            prop(SCNPyramid(width: 1.75, height: 0.6, length: 1.5), roofM, at: SCNVector3(0, 0.8, 0), in: centerpiece)
+            let door = SCNMaterial(); door.lightingModel = .constant
+            door.diffuse.contents = UIColor(red: 0.2, green: 0.08, blue: 0.05, alpha: 1)
+            prop(SCNBox(width: 0.5, height: 0.55, length: 0.02, chamferRadius: 0.2), door, at: SCNVector3(0, 0.3, 0.66), in: centerpiece)
+            let boneM = pbr(.white, metal: 0, rough: 0.3, glow: UIColor(red: 1, green: 0.95, blue: 0.8, alpha: 1), intensity: 0.6)
+            let bone = SCNNode()
+            bone.position = SCNVector3(1.9, 1.5, -0.6)
+            table.addChildNode(bone)
+            prop(SCNCapsule(capRadius: 0.08, height: 0.7), boneM, at: SCNVector3Zero, in: bone).eulerAngles.z = .pi / 2
+            for x: Float in [-0.32, 0.32] { for z: Float in [-0.07, 0.07] { prop(SCNSphere(radius: 0.1), boneM, at: SCNVector3(x, 0, z), in: bone) } }
+            bone.runAction(.repeatForever(.rotateBy(x: 0, y: .pi, z: 0, duration: 2)))
+            pyramidTop = bone
+            eruption = flame(at: SCNVector3(1.9, 1.2, -0.6), color: UIColor(red: 1, green: 0.5, blue: 0.75, alpha: 1), up: true)
         }
         // 碰撞体：一个圆柱（斜面会把球铲飞，平的面会让球停住）。算作机关，碰到时往随机方向拨一下
         let body = solid(SCNCylinder(radius: 1.0, height: 1.2), invisible, at: SCNVector3(1.9, 0.6, -0.6), restitution: 0.5, category: Self.catBumper)
@@ -522,11 +564,33 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
         target.name = "target"
     }
 
+    /// 一团只在突起时喷的粒子（火箭尾焰往下，狗屋的爱心泡泡往上）
+    private func flame(at p: SCNVector3, color: UIColor, up: Bool) -> SCNParticleSystem {
+        let f = SCNParticleSystem()
+        f.birthRate = 0
+        f.particleLifeSpan = up ? 1.2 : 0.6
+        f.particleSize = up ? 0.2 : 0.22
+        f.particleColor = color
+        f.particleColorVariation = SCNVector4(0.05, 0.1, 0.1, 0)
+        f.emitterShape = SCNSphere(radius: 0.15)
+        f.particleVelocity = up ? 3 : 4; f.particleVelocityVariation = 1.5
+        f.emittingDirection = SCNVector3(0, up ? 1 : -1, 0); f.spreadingAngle = up ? 40 : 60
+        f.acceleration = SCNVector3(0, up ? -1 : 2, 0)
+        f.blendMode = .additive
+        f.particleImage = Self.softDot
+        f.isAffectedByGravity = false
+        let n = SCNNode(); n.position = p
+        n.addParticleSystem(f)
+        table.addChildNode(n)
+        return f
+    }
+
     /// 中央机关突起（渲染线程调）：跳一下、亮一下，附近的球被往随机方向弹开
     private func popCenterpiece() {
         centerpiece.runAction(.sequence([.group([.moveBy(x: 0, y: 0.45, z: 0, duration: 0.08), .scale(to: 1.18, duration: 0.08)]),
                                          .wait(duration: 0.15), .group([.moveBy(x: 0, y: -0.45, z: 0, duration: 0.25), .scale(to: 1, duration: 0.25)])]))
-        pyramidTop.runAction(.sequence([.moveBy(x: 0, y: 0.5, z: 0, duration: 0.08), .wait(duration: 0.15), .moveBy(x: 0, y: -0.5, z: 0, duration: 0.25)]))
+        let rise: CGFloat = theme == .space ? 1.6 : 0.5        // 火箭窜得高一点，像发射
+        pyramidTop.runAction(.sequence([.moveBy(x: 0, y: rise, z: 0, duration: theme == .space ? 0.2 : 0.08), .wait(duration: 0.15), .moveBy(x: 0, y: -rise, z: 0, duration: theme == .space ? 0.6 : 0.25)]))
         if let e = eruption {
             e.birthRate = 260
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { e.birthRate = 0 }
@@ -686,10 +750,10 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             mouthFace = face
         } else {
             // 图没到时的立体代替：主题色的半圆头、两只发光的眼睛、一块会开合的下颌
-            let skin = theme == .pharaoh ? gold : pbr(UIColor(red: 0.95, green: 0.45, blue: 0.1, alpha: 1), metal: 0.1, rough: 0.5)
+            let skin = theme == .pharaoh ? gold : pbr(theme.headColor, metal: 0.1, rough: 0.5)
             let dome = SCNSphere(radius: 0.6); dome.segmentCount = 28
             prop(dome, skin, at: SCNVector3(0, 0.55, 0), in: head).scale = SCNVector3(1, 0.85, 0.7)
-            let eyeM = pbr(.white, metal: 0, rough: 0.2, glow: theme == .pharaoh ? UIColor.cyan : UIColor.yellow, intensity: 1.5)
+            let eyeM = pbr(.white, metal: 0, rough: 0.2, glow: theme.eyeGlow, intensity: 1.5)
             for x: Float in [-0.24, 0.24] { prop(SCNSphere(radius: 0.09), eyeM, at: SCNVector3(x, 0.72, 0.36), in: head) }
             let jaw = prop(SCNBox(width: 0.8, height: 0.16, length: 0.5, chamferRadius: 0.06), skin, at: SCNVector3(0, 0.12, 0.18), in: head)
             mouthJaw = jaw

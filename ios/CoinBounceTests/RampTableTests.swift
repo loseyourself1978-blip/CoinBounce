@@ -89,7 +89,8 @@ final class RampTableTests: XCTestCase {
 
     /// 两张台的存档分开
     func test_themes_separateSaves() {
-        XCTAssertNotEqual(PinballTheme.pharaoh.storeKey, PinballTheme.dinosaur.storeKey)
+        XCTAssertEqual(Set(PinballTheme.allCases.map(\.storeKey)).count, PinballTheme.allCases.count)
+        XCTAssertEqual(PinballTheme.dinosaur.storeKey, "rampTable.rules.dino.v1", "恐龙台沿用第一版的键")
         XCTAssertEqual(PinballTheme.pharaoh.storeKey, "rampTable.rules.v1", "法老台沿用老存档")
     }
 

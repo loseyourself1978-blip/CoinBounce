@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - 1.3 弹珠台厅：进门先选台（法老台、恐龙台），和老虎机厅一样
+// MARK: - 1.3 弹珠台厅：进门先选台（法老、恐龙、太空、萌宠），和老虎机厅一样
 struct PinballHallView: View {
     let onExit: () -> Void
     @ObservedObject private var gameState = GameState.shared
@@ -13,6 +13,9 @@ struct PinballHallView: View {
         let args = ProcessInfo.processInfo.arguments
         return args.contains("-pinballDemo") ? .pharaoh : nil
     }
+
+    /// 调试参数 -pinballAll：没图的台也列出来
+    static let showAll = ProcessInfo.processInfo.arguments.contains("-pinballAll")
 
     var body: some View {
         ZStack {
@@ -32,7 +35,8 @@ struct PinballHallView: View {
     private var picker: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            let cardH = min(230, (h - 100) / 2 - 12)
+            let n = CGFloat(max(1, PinballTheme.allCases.filter { $0.hasArt || PinballHallView.showAll }.count))
+            let cardH = min(230, (h - 100) / n - 12)
             ZStack {
                 LinearGradient(colors: [Color(red: 0.04, green: 0.06, blue: 0.2), Color(red: 0.02, green: 0.02, blue: 0.08)], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea()
@@ -52,7 +56,7 @@ struct PinballHallView: View {
                         .font(.system(size: 22, weight: .black, design: .rounded))
                         .foregroundStyle(LinearGradient(colors: [.white, ArtPalette.goldLight, ArtPalette.gold], startPoint: .top, endPoint: .bottom))
                         .shadow(color: .black.opacity(0.6), radius: 0, x: 1.5, y: 1.5)
-                    ForEach(PinballTheme.allCases) { theme in
+                    ForEach(PinballTheme.allCases.filter { $0.hasArt || PinballHallView.showAll }) { theme in
                         Button {
                             AudioManager.shared.play(.buttonTap)
                             HapticManager.shared.slotStart()
