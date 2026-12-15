@@ -681,7 +681,7 @@ final class RampTableScene: NSObject, SCNSceneRendererDelegate, SCNPhysicsContac
             let fm = SCNMaterial(); fm.lightingModel = .constant
             fm.diffuse.contents = open
             fm.isDoubleSided = true
-            let face = prop(SCNPlane(width: 1.45, height: 1.45), fm, at: SCNVector3(0, 0.72, 0), in: head)
+            let face = prop(SCNPlane(width: 2.1, height: 2.1), fm, at: SCNVector3(0, 1.0, -0.1), in: head)   // 大一点，一眼能看到（hj：机关不明显）
             face.renderingOrder = 5
             mouthFace = face
         } else {
