@@ -63,15 +63,34 @@ final class RampTableTests: XCTestCase {
         XCTAssertEqual(r.missionsDone, 5)
     }
 
-    /// 1.3 下半场的分数：转盘 150、立靶 250、吞球口 1500；点亮和救球本身不给分
+    /// 1.3 下半场的分数：转盘 150、喷泉 300、中央机关突起 400、嘴 1500；点亮和救球本身不给分
     func test_lowerFieldEvents_points() {
         var r = RampTableRules()
         r.startTurn()
         XCTAssertEqual(r.add(.spinner, at: 0).points, 150)
-        XCTAssertEqual(r.add(.standup, at: 0).points, 250)
+        XCTAssertEqual(r.add(.fountain, at: 0).points, 300)
+        XCTAssertEqual(r.add(.pop, at: 0).points, 400)
         XCTAssertEqual(r.add(.scoop, at: 0).points, 1500)
         XCTAssertEqual(r.add(.postLit, at: 0).points, 0)
         XCTAssertEqual(r.add(.postSave, at: 0).points, 0)
+    }
+
+    /// 机关当场送的金币：不加分、记进赢到的金币；没在打的时候不送
+    func test_bonusCoin_countsAsWin() {
+        var r = RampTableRules()
+        XCTAssertEqual(r.add(.bonusCoin, at: 0).coins, 0)
+        r.startTurn()
+        let out = r.add(.bonusCoin, at: 0)
+        XCTAssertEqual(out.coins, 1)
+        XCTAssertEqual(out.points, 0)
+        XCTAssertEqual(r.coinsWon, 1)
+        XCTAssertEqual(r.bonusCoins, 1)
+    }
+
+    /// 两张台的存档分开
+    func test_themes_separateSaves() {
+        XCTAssertNotEqual(PinballTheme.pharaoh.storeKey, PinballTheme.dinosaur.storeKey)
+        XCTAssertEqual(PinballTheme.pharaoh.storeKey, "rampTable.rules.v1", "法老台沿用老存档")
     }
 
     /// 转盘的推力方向：沿切线（和半径垂直）、单位长度、逆时针

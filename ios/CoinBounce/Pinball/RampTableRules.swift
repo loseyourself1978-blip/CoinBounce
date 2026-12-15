@@ -20,8 +20,10 @@ struct RampTableRules: Equatable, Codable {
 
     enum Event: Equatable {
         case bumper, sling, drop, dropsComplete, target, ramp, hole, ballSaved
-        /// 1.3 下半场：球滚过转盘、打中下方两侧立靶、两块都中点亮救球柱、救球柱救下一球、球进右下吞球口
-        case spinner, standup, postLit, postSave, scoop
+        /// 1.3 下半场：球滚过转盘、被喷泉冲走、两个喷泉都中点亮救球柱、救球柱救下一球、球进右下的嘴、中央机关（金字塔/火山）突起弹球
+        case spinner, fountain, postLit, postSave, scoop, pop
+        /// 机关当场送的 1 枚金币（嘴每次都送，喷泉和突起有一定机会）
+        case bonusCoin
     }
 
     /// 任务：一个做完换下一个，四个轮着来。进度跨球保留（这一球没做完，下一球接着做）
@@ -49,6 +51,8 @@ struct RampTableRules: Equatable, Codable {
         var points = 0
         /// 这一下正好做完的任务
         var completed: Mission?
+        /// 当场送的金币（不等这一球结束）
+        var coins = 0
     }
 
     private(set) var turnActive = false
@@ -58,7 +62,7 @@ struct RampTableRules: Equatable, Codable {
     private var lastRamp = -Double.greatestFiniteMagnitude
     private(set) var mission = Mission.bumpers
     private(set) var missionProgress = 0
-    private(set) var balls = 0, coinsWon = 0, bestScore = 0, jackpots = 0, missionsDone = 0
+    private(set) var balls = 0, coinsWon = 0, bestScore = 0, jackpots = 0, missionsDone = 0, bonusCoins = 0
 
     mutating func startTurn() {
         turnActive = true
@@ -82,7 +86,9 @@ struct RampTableRules: Equatable, Codable {
         case .hole: out.points = 2000
         case .ballSaved, .postLit, .postSave: out.points = 0
         case .spinner: out.points = 150
-        case .standup: out.points = 250
+        case .fountain: out.points = 300
+        case .pop: out.points = 400
+        case .bonusCoin: out.points = 0; out.coins = 1; bonusCoins += 1; coinsWon += 1
         case .scoop: out.points = 1500
         case .ramp:
             rampCombo = time - lastRamp <= Self.rampComboWindow ? min(Self.maxRampCombo, rampCombo + 1) : 1
@@ -134,7 +140,8 @@ struct RampTableStore {
 final class RampTableGame: ObservableObject {
     struct Banner: Equatable { let id: Int; let text: String; let big: Bool }
 
-    let scene = RampTableScene()
+    let scene: RampTableScene
+    let theme: PinballTheme
     @Published private(set) var rules: RampTableRules
     @Published private(set) var banner: Banner?
     @Published private(set) var outOfCoins = false
@@ -151,8 +158,12 @@ final class RampTableGame: ObservableObject {
     private let freePlay = false
     #endif
 
-    init(wallet: PachinkoWallet = .pinball(), store: RampTableStore? = RampTableStore()) {
+    init(theme: PinballTheme = .pharaoh, wallet: PachinkoWallet = .pinball(), store: RampTableStore? = RampTableStore()) {
+        self.theme = theme
+        self.scene = RampTableScene(theme: theme)
         self.wallet = wallet
+        var store = store
+        store?.key = theme.storeKey      // 两张台各存各的（法老台沿用原来的键）
         self.store = store
         rules = store?.load() ?? RampTableRules()
         scene.onEvent = { [weak self] e in self?.handle(e) }
@@ -188,10 +199,19 @@ final class RampTableGame: ObservableObject {
         case .hole: show(String(localized: "VORTEX +\(base)"))
         case .target, .drop: if base > 0 { show("+\(base)") }
         case .ballSaved: show(String(localized: "BALL SAVED"))
-        case .scoop: show(String(localized: "SCOOP +\(base)"))
+        case .scoop: show(theme == .pharaoh ? String(localized: "PHARAOH'S MOUTH +\(base)") : String(localized: "T-REX BITE +\(base)"))
         case .postLit: show(String(localized: "RESCUE POST LIT"))
         case .postSave: show(String(localized: "RESCUED!"))
-        case .spinner, .standup: if base > 0, out.completed != nil { show("+\(base)") }
+        case .spinner: show(String(localized: "SPIN +\(base)"))
+        case .fountain: show(theme == .pharaoh ? String(localized: "FOUNTAIN +\(base)") : String(localized: "GEYSER +\(base)"))
+        case .pop: show(theme == .pharaoh ? String(localized: "PYRAMID +\(base)") : String(localized: "VOLCANO +\(base)"))
+        case .bonusCoin:
+            if out.coins > 0 {
+                wallet.credit(out.coins)
+                if logging { print("PBG BONUS coins=\(out.coins)") }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.show(String(localized: "+1 COIN"), big: false) }
+                DispatchQueue.main.async { AudioManager.shared.play(.coinDrop) }
+            }
         case .bumper, .sling: break
         }
         if out.completed != nil {

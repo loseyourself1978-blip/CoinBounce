@@ -59,7 +59,7 @@ struct RootView: View {
                     PinballView(onExit: { router.backToLobby() })
                         .transition(.opacity)
                 } else {
-                    RampTableView(onExit: { router.backToLobby() })
+                    PinballHallView(onExit: { router.backToLobby() })
                         .transition(.opacity)
                 }
             }

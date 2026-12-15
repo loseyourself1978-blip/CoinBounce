@@ -186,4 +186,29 @@ final class AudioManager {
     var isAmbiencePlaying: Bool { ambiencePlayer?.isPlaying ?? false }
 
     var isMusicPlaying: Bool { musicPlayer?.isPlaying ?? false }
+
+    // MARK: 1.3 换背景音乐（弹珠台的主题曲）；nil = 换回大厅那首
+    private var defaultMusic: AVAudioPlayer?
+    private var currentTrack: String?
+    func setMusicTrack(_ name: String?) {
+        guard name != currentTrack else { return }
+        if defaultMusic == nil { defaultMusic = musicPlayer }
+        let next: AVAudioPlayer?
+        if let name, let url = Bundle.main.url(forResource: name, withExtension: "wav"), let p = try? AVAudioPlayer(contentsOf: url) {
+            p.numberOfLoops = -1
+            p.prepareToPlay()
+            next = p
+        } else {
+            next = defaultMusic
+        }
+        guard let next, next !== musicPlayer else { currentTrack = name; return }
+        currentTrack = name
+        let old = musicPlayer
+        old?.setVolume(0, fadeDuration: 0.4)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { old?.pause(); old?.volume = AudioManager.musicVolume }
+        musicPlayer = next
+        next.volume = 0
+        if SettingsStore.shared.settings.musicEnabled { next.play() }
+        next.setVolume(isDucked ? AudioManager.musicVolume * AudioManager.duckFactor : AudioManager.musicVolume, fadeDuration: 0.6)
+    }
 }
