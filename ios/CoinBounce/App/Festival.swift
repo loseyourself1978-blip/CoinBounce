@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// v13.9 节日主题（hj 11-28）：按日期自动切换。12 月 1–26 日圣诞，12 月 27 日–1 月 5 日新年，其余时间没有。
+/// v13.9 节日主题（hj 11-28）：按日期自动切换。12 月 1 日起圣诞，12-27 00:00 UTC 起新年（和商店活动同一时刻），到 1 月 5 日结束，其余时间没有。
 /// 调试：-festival christmas | newyear | none
 enum Festival: String {
     case none, christmas, newYear
@@ -15,11 +15,18 @@ enum Festival: String {
             default: return .none
             }
         }
-        let c = calendar.dateComponents([.month, .day], from: date)
-        guard let m = c.month, let d = c.day else { return .none }
-        if m == 12 && d <= 26 { return .christmas }
-        if (m == 12 && d >= 27) || (m == 1 && d <= 5) { return .newYear }
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        guard let y = c.year, let m = c.month, let d = c.day else { return .none }
+        // 1.3（跨应用经验 12-16）：App Store 活动窗口是绝对时间（圣诞到 12-27 00:00 UTC，新年 12-27 00:00 UTC 到 1-5 15:00 UTC），
+        // 游戏里的切换和商店对齐：12 月里按 UTC 的 12-27 00:00 切到新年；1 月按本地 1-5 结束，但至少开到 1-5 15:00 UTC
+        if m == 12 { return date < utc(y, 12, 27) ? .christmas : .newYear }
+        if m == 1 && (d <= 5 || date < utc(y, 1, 5, hour: 15)) { return .newYear }
         return .none
+    }
+
+    private static func utc(_ y: Int, _ m: Int, _ d: Int, hour: Int = 0) -> Date {
+        var g = Calendar(identifier: .gregorian); g.timeZone = TimeZone(identifier: "UTC")!
+        return g.date(from: DateComponents(year: y, month: m, day: d, hour: hour))!
     }
 
     /// 节日装兔女郎图片名的前缀（XmasBunnyIdle、NewYearBunnyIdle …）

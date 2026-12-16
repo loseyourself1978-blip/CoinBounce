@@ -105,3 +105,21 @@ final class CoinRefillTests: XCTestCase {
         XCTAssertTrue(b.claimIfNew(now: morning.addingTimeInterval(3600 * 24)))
     }
 }
+
+// 节日窗口要盖住 App Store 活动窗口（绝对时间），各时区都一样
+final class FestivalWindowTests: XCTestCase {
+    private func at(_ iso: String, tz: String) -> Festival {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: tz)!
+        return Festival.at(ISO8601DateFormatter().date(from: iso)!, calendar: cal, arguments: [])
+    }
+    func test_switchesAtStoreInstant_inEveryTimeZone() {
+        for tz in ["Pacific/Kiritimati", "Asia/Taipei", "UTC", "America/Los_Angeles", "Pacific/Pago_Pago"] {
+            XCTAssertEqual(at("2026-12-26T23:59:00Z", tz: tz), .christmas, tz)
+            XCTAssertEqual(at("2026-12-27T00:00:00Z", tz: tz), .newYear, tz)
+            XCTAssertEqual(at("2027-01-05T14:59:00Z", tz: tz), .newYear, tz)
+        }
+        XCTAssertEqual(at("2026-12-10T16:00:00Z", tz: "Pacific/Pago_Pago"), .christmas)
+        XCTAssertEqual(at("2027-01-07T00:00:00Z", tz: "Asia/Taipei"), Festival.none)
+        XCTAssertEqual(at("2026-11-30T12:00:00Z", tz: "Asia/Taipei"), Festival.none)
+    }
+}
