@@ -19,9 +19,10 @@ enum GameIntro {
                            how: "Tap the $ button to drop a coin onto the pusher.",
                            win: "Every coin pushed off the front edge is yours. Slot spins, fruits and the boss fight drop bonus coins.")
         case .pinball:
-            return Content(title: "Pharaoh Pinball",
-                           how: "One coin buys one ball. Hold the left or right side of the screen to raise a flipper.",
-                           win: "Every 3,000 points pays 1 coin. Missions and the jackpot pay extra.")
+            // 1.3：四张台；转盘、吞球口、救球柱是新机关，老玩家也再看一次（key 带 v13）
+            return Content(title: "3D Pinball",
+                           how: "Pick a table. One coin buys one ball. Hold the left or right side of the screen to raise a flipper.",
+                           win: "Every 3,000 points pays 1 coin. Roll over the turntable, feed the hungry mouth and knock down all three targets for a 3-ball jackpot.")
         case .slots:
             return Content(title: "Slots",
                            how: "Set your bet and tap SPIN.",
@@ -35,7 +36,7 @@ enum GameIntro {
         }
     }
 
-    static func key(_ screen: AppRouter.Screen) -> String { "intro.seen.\(screen.rawValue)" }
+    static func key(_ screen: AppRouter.Screen) -> String { screen == .pinball ? "intro.seen.pinball.v13" : "intro.seen.\(screen.rawValue)" }
 
     /// 自动化、录屏和调试启动时不弹（-showIntro 强制弹）
     static func suppressed(arguments: [String], environment: [String: String]) -> Bool {

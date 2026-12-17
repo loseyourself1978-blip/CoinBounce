@@ -7384,6 +7384,75 @@
           }
         }
       }
+    },
+    "3D Pinball": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D ピンボール"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 弹珠台"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 彈珠台"
+          }
+        }
+      }
+    },
+    "Pick a table. One coin buys one ball. Hold the left or right side of the screen to raise a flipper.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "台を選んでスタート。コイン1枚でボール1個。画面の左右を押し続けるとフリッパーが上がります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先选一张台。1 枚金币买 1 颗球，按住屏幕左边或右边抬起挡板。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先選一張台。1 枚金幣買 1 顆球，按住螢幕左邊或右邊抬起擋板。"
+          }
+        }
+      }
+    },
+    "Every 3,000 points pays 1 coin. Roll over the turntable, feed the hungry mouth and knock down all three targets for a 3-ball jackpot.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3,000点ごとにコイン1枚。ターンテーブルを通し、腹ペコの口にボールを入れ、ターゲット3枚を全部倒すと3球マルチボールのジャックポット！"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 3,000 分换 1 枚金币。让球滚过转盘、射进吞球的大嘴，三块靶全倒放出三球大奖。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 3,000 分換 1 枚金幣。讓球滾過轉盤、射進吞球的大嘴，三塊靶全倒放出三球大獎。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
